@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DL/Scratch — Deep Learning, an interactive course</title>
+<style>
+:root{
+  --side:#1b2531; --side2:#232f3d; --sideline:#31404f;
+  --paper:#f4f2ec; --gridline:#e7e4db;
+  --ink:#1c2530; --body:#3a4353; --mut:#7b8494;
+  --blue:#4046e0; --blue2:#5b8def; --orange:#d97a2b; --gold:#e0a94f;
+  --good:#1f8a4c; --bad:#c93a3a;
+  --card:#ffffff; --cardline:#e5e2d9;
+  --mono:ui-monospace,'Cascadia Code','JetBrains Mono','Fira Code',Consolas,'Courier New',monospace;
+  --sans:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--body);background:var(--paper);}
+/* ============ SIDEBAR ============ */
+#side{
+  position:fixed;top:0;left:0;bottom:0;width:340px;background:var(--side);
+  color:#cfd8e3;padding:30px 24px;overflow-y:auto;z-index:100;
+}
+#side::-webkit-scrollbar{width:8px}
+#side::-webkit-scrollbar-thumb{background:#31404f;border-radius:4px}
+.logo{font-family:var(--mono);font-size:23px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.logo .slash{color:var(--orange)}
+.logosub{font-family:var(--mono);font-size:10.5px;letter-spacing:3px;color:#8b98a8;margin:6px 0 26px}
+nav .sec{margin-bottom:20px}
+nav .sechead{
+  display:flex;gap:12px;align-items:baseline;font-family:var(--mono);font-weight:700;
+  font-size:14.5px;color:#f2f5f9;cursor:pointer;padding:4px 6px;border-radius:6px;
+}
+nav .sechead:hover{background:var(--side2)}
+nav .sechead .num{color:var(--gold);font-size:12.5px}
+nav .sub{margin:6px 0 0 26px;display:flex;flex-direction:column;gap:2px}
+nav .sub a{
+  color:#9fabbb;text-decoration:none;font-size:13.5px;padding:6px 12px;border-radius:7px;
+  border-left:2px solid transparent;
+}
+nav .sub a:hover{color:#fff;background:var(--side2)}
+nav .sub a.on{background:var(--side2);color:#fff;border-left:2px solid #e8e4da;font-weight:600}
+.sidefoot{border-top:1px solid var(--sideline);margin-top:26px;padding-top:16px;font-size:12.5px;color:#8b98a8;line-height:1.6}
+/* ============ CONTENT ============ */
+#main{
+  margin-left:340px;padding:64px 72px 140px;
+  background-image:linear-gradient(var(--gridline) 1px,transparent 1px),linear-gradient(90deg,var(--gridline) 1px,transparent 1px);
+  background-size:46px 46px;background-position:-1px -1px;min-height:100vh;
+}
+.wrap{max-width:880px}
+@media(max-width:1080px){
+  #side{position:static;width:auto;bottom:auto}
+  #main{margin-left:0;padding:40px 22px 100px}
+}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:4px;color:var(--blue);font-weight:700;text-transform:uppercase;margin-bottom:18px}
+h1{
+  font-family:var(--mono);font-size:clamp(34px,4.6vw,58px);line-height:1.12;color:var(--ink);
+  font-weight:800;letter-spacing:-2px;margin-bottom:26px;
+}
+h1 .acc{color:var(--blue)}
+h2{
+  font-family:var(--mono);font-size:clamp(26px,3vw,36px);color:var(--ink);font-weight:800;
+  letter-spacing:-1px;line-height:1.15;margin:0 0 18px;
+}
+h2 .secno{color:var(--blue);margin-right:14px;font-size:.72em;vertical-align:.12em}
+h3{
+  font-family:var(--mono);font-size:19px;color:var(--ink);font-weight:700;margin:40px 0 12px;
+  letter-spacing:-.5px;
+}
+h3::before{content:"§ ";color:var(--orange)}
+section.lecture{padding-top:56px;margin-top:24px}
+section.lecture + section.lecture{border-top:2px dashed #ddd9cd}
+.anchor{position:relative;top:-20px;display:block;visibility:hidden}
+p{font-size:16.5px;line-height:1.72;margin-bottom:14px;max-width:820px}
+p b, li b{color:var(--ink)}
+.lead{font-size:19px;color:var(--body)}
+.mut{color:var(--mut)}
+em{color:var(--ink)}
+ul.tight{margin:0 0 14px 22px;font-size:16px;line-height:1.7}
+ul.tight li{margin-bottom:7px}
+.card{
+  background:var(--card);border:1px solid var(--cardline);border-radius:12px;
+  box-shadow:0 12px 30px rgba(28,37,48,.07);padding:22px 24px;margin:20px 0;
+}
+.cardhead{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  font-family:var(--mono);font-weight:700;font-size:14.5px;color:var(--ink);margin-bottom:14px;
+}
+.cardhead .right{color:var(--mut);font-weight:400;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.formula{
+  font-family:var(--mono);font-size:16.5px;text-align:center;background:#fbfaf6;
+  border:1px solid var(--cardline);border-radius:10px;padding:16px 14px;margin:14px 0;
+  color:var(--ink);overflow-x:auto;line-height:1.75;
+}
+.formula .hl{color:var(--blue);font-weight:700}
+.formula .o{color:var(--orange);font-weight:700}
+code.i{font-family:var(--mono);background:#ece9e1;color:#233;padding:1.5px 7px;border-radius:5px;font-size:14px}
+.uo{border-bottom:3px solid var(--orange);font-weight:600;color:var(--ink)}
+.ub{border-bottom:3px solid var(--blue2);font-weight:600;color:var(--ink)}
+.note{
+  border-left:4px solid var(--blue);background:#eef0fd;border-radius:0 10px 10px 0;
+  padding:14px 18px;margin:16px 0;font-size:15.5px;line-height:1.65;
+}
+.note.warn{border-color:var(--orange);background:#fdf3e7}
+.note.deep{border-color:#7c3aed;background:#f3eefc}
+.note.deep::before{content:"⛏ BEYOND THE SLIDES — ";font-family:var(--mono);font-size:11.5px;letter-spacing:1px;color:#7c3aed;font-weight:700}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0;background:#fff}
+table.t th{font-family:var(--mono);text-align:left;font-size:12.5px;letter-spacing:.5px;padding:9px 11px;background:#f1efe8;color:var(--ink);border-bottom:2px solid var(--cardline)}
+table.t td{padding:9px 11px;border-bottom:1px solid #eeece4;vertical-align:top}
+table.t tr td:first-child{font-weight:600;color:var(--ink)}
+table.t .ok{color:var(--good);font-weight:700}
+table.t .no{color:var(--bad);font-weight:700}
+canvas.plot{width:100%;background:#fbfaf6;border:1px solid var(--cardline);border-radius:10px;display:block}
+.btn{
+  font-family:var(--mono);font-weight:700;font-size:13.5px;background:var(--ink);color:#fff;
+  border:none;border-radius:8px;padding:9px 16px;cursor:pointer;transition:all .15s;
+}
+.btn:hover{background:var(--blue);transform:translateY(-1px)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid #cfccc2}
+.btn.ghost:hover{border-color:var(--ink);background:#fff;color:var(--ink)}
+.btn.ghost.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.srow{display:flex;align-items:center;gap:14px;margin:9px 0}
+.srow label{font-family:var(--mono);font-size:12.5px;color:var(--mut);min-width:120px}
+.srow .val{font-family:var(--mono);font-size:13.5px;color:var(--blue);min-width:64px;text-align:right;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.readout{
+  font-family:var(--mono);font-size:13.5px;background:#fbfaf6;border:1px dashed #d6d2c6;
+  border-radius:8px;padding:11px 14px;margin-top:10px;color:var(--ink);line-height:1.7;
+}
+.win{color:var(--good);font-weight:700}
+.lose{color:var(--bad);font-weight:700}
+/* quiz */
+.quiz{
+  background:#fff;border:1px solid var(--cardline);border-left:5px solid var(--blue);
+  border-radius:10px;box-shadow:0 10px 26px rgba(28,37,48,.07);padding:20px 22px;margin:26px 0;
+}
+.qtag{font-family:var(--mono);font-size:11px;letter-spacing:3px;color:var(--blue);font-weight:800;margin-bottom:10px}
+.qq{font-size:16px;font-weight:600;color:var(--ink);line-height:1.6;margin-bottom:14px}
+.qq code, .qopt code{font-family:var(--mono);background:#f1efe8;padding:1px 6px;border-radius:4px;font-size:13.5px}
+.qopt{
+  border:1.5px solid #dedbd2;border-radius:9px;padding:11px 14px;margin-bottom:9px;cursor:pointer;
+  font-size:15px;transition:border-color .15s;background:#fdfdfb;line-height:1.55;
+}
+.qopt:hover{border-color:var(--ink)}
+.qopt .tag{font-family:var(--mono);font-weight:800;color:var(--mut);margin-right:9px;font-size:13px}
+.qopt.correct{border-color:var(--good);background:#f0f9f3}
+.qopt.wrongpick{border-color:var(--bad);background:#fcf1f1}
+.qopt.dim{opacity:.88}
+.qwhy{display:none;font-size:13.8px;margin-top:8px;padding-top:8px;border-top:1px dashed #d9d6cb;line-height:1.6}
+.qwhy .lab{font-family:var(--mono);font-weight:800;font-size:11.5px;letter-spacing:1px}
+.qwhy.good .lab{color:var(--good)}
+.qwhy.bad .lab{color:var(--bad)}
+.qopt.revealed .qwhy{display:block}
+.qverdict{display:none;font-family:var(--mono);font-size:13.5px;margin-top:10px;font-weight:700}
+.qverdict.show{display:block}
+/* code walkthrough */
+.cb{background:#fff;border:1px solid var(--cardline);border-radius:11px;margin:14px 0;overflow:hidden;box-shadow:0 8px 22px rgba(28,37,48,.06)}
+.cbh{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;cursor:pointer;background:#f7f5ef;user-select:none}
+.cbh:hover{background:#f1eee6}
+.cbh .l{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--ink)}
+.cbh .n{display:inline-block;background:var(--ink);color:#fff;font-family:var(--mono);font-size:12px;border-radius:6px;padding:2px 8px;margin-right:10px;font-weight:800}
+.cbh .arr{color:var(--mut);transition:transform .2s;font-size:13px}
+.cb.open .arr{transform:rotate(90deg)}
+.cbb{display:none;border-top:1px solid var(--cardline)}
+.cb.open .cbb{display:block}
+.cb pre{padding:16px 20px;font-family:var(--mono);font-size:13.5px;line-height:1.62;overflow-x:auto;color:#24292f;background:#fbfaf6}
+.cbw{padding:16px 20px;font-size:15px;line-height:1.7;border-top:1px dashed var(--cardline)}
+.cbw b{color:var(--blue)}
+.kw{color:#b3261e}.fn{color:#0550ae}.st{color:#116329}.nu{color:#6d28d9}.cm{color:#7b8494;font-style:italic}
+.hero-card{margin-top:34px}
+.small{font-size:13.5px;color:var(--mut);line-height:1.6}
+.diplo{display:none;text-align:center;padding:34px;border:2px dashed var(--blue);border-radius:14px;margin:26px 0;background:#fff}
+.diplo.show{display:block}
+.diplo .big{font-size:44px;letter-spacing:8px}
+footer{margin-top:70px;font-family:var(--mono);font-size:13px;color:var(--mut)}
+.svgcard svg text{font-family:var(--sans)}
+.mono{font-family:var(--mono)}
+kbd{font-family:var(--mono);background:#ece9e1;border:1px solid #d6d2c6;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12.5px}
+</style>
+</head>
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<aside id="side">
+  <div class="logo">DL<span class="slash">/</span>Scratch</div>
+  <div class="logosub">AN INTERACTIVE COURSE</div>
+  <nav id="nav">
+    <div class="sec"><div class="sechead"><span class="num">00</span>Start Here</div>
+      <div class="sub">
+        <a href="#s-hero">What this is</a>
+        <a href="#s-bigpic">The big picture</a>
+      </div>
+    </div>
+    <div class="sec"><div class="sechead"><span class="num">01</span>The Neuron</div>
+      <div class="sub">
+        <a href="#s-brain">Your brain's hardware</a>
+        <a href="#s-artificial">The artificial neuron</a>
+        <a href="#s-line">A neuron is a line</a>
+      </div>
+    </div>
+    <div class="sec"><div class="sechead"><span class="num">02</span>Neurons ⇄ Logic Gates</div>
+      <div class="sub">
+        <a href="#s-whygates">Why gates matter</a>
+        <a href="#s-buildgates">Lab: build AND, OR, NAND</a>
+        <a href="#s-xor">The XOR crisis of 1969</a>
+        <a href="#s-depth">Depth to the rescue</a>
+      </div>
+    </div>
+    <div class="sec"><div class="sechead"><span class="num">03</span>Networks &amp; Forward Prop</div>
+      <div class="sub">
+        <a href="#s-anatomy">Anatomy &amp; sizing rules</a>
+        <a href="#s-notation">Notation that scales</a>
+        <a href="#s-forward">Lab: forward prop by hand</a>
+        <a href="#s-collapse">The linear collapse</a>
+      </div>
+    </div>
+    <div class="sec"><div class="sechead"><span class="num">04</span>Activation Functions</div>
+      <div class="sub">
+        <a href="#s-zoo">The zoo (+ derivatives)</a>
+        <a href="#s-vanish">Vanishing gradients</a>
+        <a href="#s-softmax">Softmax, dissected</a>
+      </div>
+    </div>
+    <div class="sec"><div class="sechead"><span class="num">05</span>Loss Functions</div>
+      <div class="sub">
+        <a href="#s-lossdef">What makes a loss</a>
+        <a href="#s-regloss">Regression losses</a>
+        <a href="#s-xent">Cross-entropy, from zero</a>
+      </div>
+    </div>
+    <div class="sec"><div class="sechead"><span class="num">06</span>Training</div>
+      <div class="sub">
+        <a href="#s-gd">Gradient descent</a>
+        <a href="#s-backprop">Backpropagation</a>
+        <a href="#s-batches">Batches &amp; epochs</a>
+        <a href="#s-overfit">Overfitting</a>
+      </div>
+    </div>
+    <div class="sec"><div class="sechead"><span class="num">07</span>Evaluation</div>
+      <div class="sub">
+        <a href="#s-regmetrics">Regression metrics</a>
+        <a href="#s-confusion">The confusion matrix</a>
+      </div>
+    </div>
+    <div class="sec"><div class="sechead"><span class="num">08</span>The Code (MNIST)</div>
+      <div class="sub">
+        <a href="#s-code1">Data → preprocessing</a>
+        <a href="#s-code2">Build → compile → train</a>
+        <a href="#s-code3">Evaluate → predict</a>
+      </div>
+    </div>
+    <div class="sec"><div class="sechead"><span class="num">09</span>Final Boss</div>
+      <div class="sub">
+        <a href="#s-boss">Six hard questions</a>
+      </div>
+    </div>
+  </nav>
+  <div class="sidefoot">
+    Built from the NTI "Intro to Deep Learning" lecture (121 slides + <span class="mono">mnist2'.py</span>), extended with material beyond the slides. Every symbol is defined before it's used.
+  </div>
+</aside>
+
+<!-- ================= MAIN ================= -->
+<div id="main"><div class="wrap">
+
+<!-- ========== 00 HERO ========== -->
+<span class="anchor" id="s-hero"></span>
+<section class="lecture" style="padding-top:0;margin-top:0">
+  <div class="eyebrow">Deep Learning · From Zero</div>
+  <h1>Teach a machine to <span class="acc">read handwriting</span> — and understand every gear inside.</h1>
+  <p class="lead">No prior knowledge assumed. We build the idea of a neural network from a single brain cell upward: what a neuron computes, why one neuron is exactly as smart as one straight line, how that limitation nearly killed the field in 1969, and how stacking neurons into layers fixed it — all the way to reading, line by line, the real Keras program from your lecture that recognizes handwritten digits at ~98% accuracy.</p>
+  <p class="lead">Everything interactive is live code, not screenshots. Drag things. Break things. The quizzes are designed to be <b>missable</b> — each wrong answer explains exactly which misconception produced it.</p>
+
+  <div class="card hero-card">
+    <div class="cardhead">Live: a real neural network, training in your browser right now <span class="right" id="heroStat">loss —</span></div>
+    <div class="grid2">
+      <div><canvas id="heroCanvas" class="plot" width="420" height="420"></canvas></div>
+      <div>
+        <p style="font-size:15px">This 2-input → 4-hidden → 1-output network is learning <b>XOR</b> — the tiny problem that once stumped the entire field (Section 02 tells that story). The four dots are the training data; the background colors are the network's current opinion about every possible input.</p>
+        <p style="font-size:15px">It starts from <b>random weights</b> — pure noise — and sculpts that colored surface using nothing but the training loop you'll fully understand by Section 06: forward propagation → loss → backpropagation → gradient descent.</p>
+        <div class="btnrow"><button class="btn" onclick="heroRestart()">↺ Re-roll random weights</button></div>
+        <p class="small">Watch the boundary bend. A single straight line can never separate those dots — bending requires a hidden layer. That sentence will make complete sense in ~20 minutes.</p>
+      </div>
+    </div>
+  </div>
+  <p class="mut mono" style="margin-top:18px">Scroll to begin, or jump in from the <span class="uo">sidebar</span>. Ten sections, in order. →</p>
+</section>
+
+<!-- ========== 00b BIG PICTURE ========== -->
+<span class="anchor" id="s-bigpic"></span>
+<section class="lecture">
+  <h2><span class="secno">00</span>The big picture</h2>
+  <p class="lead">Three terms get thrown around interchangeably. They are nested subsets, and the nesting tells you exactly what deep learning <em>is</em>.</p>
+
+  <div class="card">
+    <table class="t">
+      <tr><th>Term</th><th>Definition</th><th>Example</th><th>Who writes the rules?</th></tr>
+      <tr><td>Artificial Intelligence</td><td>Any technique that makes machines behave "intelligently" — including hard-coded logic.</td><td><code class="i">if temp &gt; 38: print("fever")</code></td><td>A human, explicitly.</td></tr>
+      <tr><td>Machine Learning ⊂ AI</td><td>The machine <b>infers the rules from data</b> instead of being given them. A human still designs the <em>features</em> the model looks at.</td><td>Spam filter trained on 100k labeled emails using word-frequency features an engineer chose.</td><td>Human picks features; machine fits rules.</td></tr>
+      <tr><td>Deep Learning ⊂ ML</td><td>ML using <b>multi-layer neural networks</b> that learn the features <em>themselves</em>, directly from raw input ("end-to-end").</td><td>Raw pixels in → "this is a 7" out. Nobody told it what a stroke or a loop is.</td><td>Machine learns features <em>and</em> rules.</td></tr>
+    </table>
+  </div>
+
+  <h3>The trade your lecture summarizes in three rounds</h3>
+  <p>Classical ML vs deep learning is a genuine engineering trade-off, not a fashion contest:</p>
+  <ul class="tight">
+    <li><b>Hardware.</b> Classical ML is computationally light. Deep learning is built out of enormous matrix multiplications — millions of multiply-adds per prediction — which is why it wants <b>GPUs</b>: chips designed to do thousands of small multiplications <em>in parallel</em> (originally for rendering game pixels; it's the same math).</li>
+    <li><b>Data.</b> Classical ML performs well on small datasets but <b>plateaus</b> — beyond a point, more data doesn't help, because the hand-crafted features cap what it can express. Deep networks, with their huge number of adjustable weights ("high-dimensional weight parameters," as the slides put it), keep improving as data grows — and bigger networks have higher ceilings.</li>
+    <li><b>Process.</b> Classical ML solves the problem "level by level": human extracts features → model classifies. Deep learning is <b>end-to-end</b>: one differentiable pipeline from raw input to answer, trained as a whole.</li>
+  </ul>
+
+  <div class="card">
+    <div class="cardhead">Performance vs. amount of data <span class="right">drag the slider</span></div>
+    <canvas id="perfChart" class="plot" width="840" height="300"></canvas>
+    <div class="srow"><label>data available</label><input type="range" id="perfAmt" min="5" max="100" value="18"><span class="val" id="perfAmtV">18%</span></div>
+    <p class="small" style="margin-top:8px">The classical-ML curve (red) saturates early. Neural networks keep climbing, and larger networks climb higher — this single empirical fact, confirmed again and again since ~2012, is why the industry pivoted to deep learning.</p>
+  </div>
+
+  <div class="note deep">The perceptron was built in <b>1958</b> and backpropagation was popularized in <b>1986</b> — yet deep learning only exploded around <b>2012</b> (when a deep network called AlexNet crushed the ImageNet photo-recognition contest). The math waited half a century for two missing ingredients: <b>internet-scale labeled data</b> and <b>GPU compute</b>. Algorithmic tweaks you'll meet later (ReLU, better initialization, Adam) removed the last blockers. Keep this timeline in mind — the field's whole history is "good idea, wrong decade."</div>
+
+  <div class="quiz" data-q="0"></div>
+</section>
+
+<!-- ========== 01 NEURON ========== -->
+<span class="anchor" id="s-brain"></span>
+<section class="lecture">
+  <h2><span class="secno">01</span>The Neuron — from the ground up</h2>
+  <p class="lead">Deep learning's core component is a cartoon of a brain cell. To understand the cartoon, first meet the original.</p>
+
+  <h3>Your brain's hardware</h3>
+  <p>Your brain contains roughly <b>86 billion neurons</b>. A single neuron is a cell specialized for one job: <em>deciding whether to pass a signal on</em>. Its parts map cleanly onto the machinery we're about to build:</p>
+  <div class="card svgcard">
+    <svg viewBox="0 0 840 300" width="100%">
+      <!-- dendrites -->
+      <g stroke="#8a93a5" stroke-width="2.5" fill="none">
+        <path d="M120,70 C90,50 60,55 30,30"/><path d="M120,90 C85,85 55,95 20,85"/>
+        <path d="M120,120 C85,135 60,150 25,165"/><path d="M115,100 C80,110 50,120 15,125"/>
+      </g>
+      <text x="18" y="212" font-size="13" fill="#7b8494">dendrites — many inputs arrive here,</text>
+      <text x="18" y="229" font-size="13" fill="#7b8494">each through a synapse of different strength</text>
+      <!-- soma -->
+      <ellipse cx="165" cy="100" rx="58" ry="48" fill="#eef0fd" stroke="#4046e0" stroke-width="2.5"/>
+      <text x="165" y="95" text-anchor="middle" font-size="13.5" fill="#1c2530" font-weight="bold">soma</text>
+      <text x="165" y="113" text-anchor="middle" font-size="12" fill="#7b8494">sums the inputs</text>
+      <!-- axon -->
+      <line x1="223" y1="100" x2="560" y2="100" stroke="#4046e0" stroke-width="4"/>
+      <rect x="250" y="88" width="46" height="24" rx="12" fill="#fdf3e7" stroke="#d97a2b" stroke-width="2"/>
+      <rect x="320" y="88" width="46" height="24" rx="12" fill="#fdf3e7" stroke="#d97a2b" stroke-width="2"/>
+      <rect x="390" y="88" width="46" height="24" rx="12" fill="#fdf3e7" stroke="#d97a2b" stroke-width="2"/>
+      <text x="343" y="140" text-anchor="middle" font-size="13" fill="#7b8494">axon — one output cable (all-or-nothing spike)</text>
+      <!-- terminals -->
+      <g stroke="#8a93a5" stroke-width="2.5" fill="none">
+        <path d="M560,100 C600,70 640,60 690,45"/><path d="M560,100 C610,95 660,105 700,110"/>
+        <path d="M560,100 C600,135 645,150 690,170"/>
+      </g>
+      <circle cx="690" cy="45" r="7" fill="#d97a2b"/><circle cx="700" cy="110" r="7" fill="#d97a2b"/><circle cx="690" cy="170" r="7" fill="#d97a2b"/>
+      <text x="705" y="222" text-anchor="end" font-size="13" fill="#7b8494">axon terminals — the output fans out to</text>
+      <text x="705" y="239" text-anchor="end" font-size="13" fill="#7b8494">thousands of downstream neurons</text>
+    </svg>
+  </div>
+  <p>The crucial physiology, compressed to four facts:</p>
+  <ul class="tight">
+    <li>Signals arrive at the <b>dendrites</b> through junctions called <b>synapses</b>. Each synapse has a <em>strength</em>: the same incoming spike can nudge this neuron a lot or barely at all — and some synapses are <em>inhibitory</em>, pushing the neuron <b>away</b> from firing.</li>
+    <li>The cell body (<b>soma</b>) effectively <b>adds up</b> all these weighted nudges over a short time window.</li>
+    <li>If the running total crosses a <b>threshold</b>, the neuron <b>fires</b> an all-or-nothing electrical spike down its <b>axon</b>. Below threshold: nothing. There's no "half-spike."</li>
+    <li>Learning, physically, is largely <b>synapses changing strength</b> ("neurons that fire together, wire together"). The wiring diagram barely changes; the <em>strengths</em> do.</li>
+  </ul>
+  <p>Hold on to that last one. It is the single most important sentence in this course, because artificial networks learn the <em>same way</em>: the architecture stays fixed, and training only adjusts the connection strengths.</p>
+
+  <span class="anchor" id="s-artificial"></span>
+  <h3>The artificial neuron, derived (not decreed)</h3>
+  <p>Let's rebuild that cell in math, keeping only what matters. Say the neuron listens to <b>m</b> incoming signals. Call them <code class="i">x₁, x₂, …, x​ₘ</code> — the <b>inputs</b>. Give each input a number <code class="i">wᵢ</code> encoding its synapse strength — the <b>weight</b>. Positive weight = excitatory ("this input encourages firing"), negative = inhibitory ("this input suppresses firing"), near zero = this input is ignored.</p>
+  <p>The soma sums the weighted inputs, and the neuron fires if the sum beats a threshold θ:</p>
+  <div class="formula">fire if&nbsp;&nbsp; w₁x₁ + w₂x₂ + … + wₘxₘ <span class="o">≥ θ</span></div>
+  <p>Now one cosmetic move that every textbook makes: drag θ to the left side and rename <code class="i">b = −θ</code>. The condition becomes "fire if <code class="i">z ≥ 0</code>" where:</p>
+  <div class="formula"><span class="hl">z = Σ wᵢxᵢ + b</span> &nbsp;&nbsp;&nbsp;<span class="mut">← the lecture's first formula, now derived</span></div>
+  <p>That <code class="i">b</code> is the <b>bias</b>: the neuron's built-in inclination. A large positive bias means "I fire unless strongly talked out of it" (low threshold); a large negative bias means "I need overwhelming evidence" (high threshold). And <code class="i">z</code> — the lecture calls it the <em>induced field</em> — is the neuron's raw pre-decision total.</p>
+  <p>Finally, the firing decision itself is a function applied to z, called the <b>activation function</b> φ. The 1943 McCulloch–Pitts neuron used a hard step (z ≥ 0 → output 1, else 0). Modern neurons use smooth versions — mostly <b>sigmoid</b>, which squashes any z into a value between 0 and 1, interpretable as a firing <em>confidence</em>:</p>
+  <div class="formula">output y = φ(z) &nbsp;&nbsp;&nbsp; e.g. &nbsp; σ(z) = 1 / (1 + e<sup>−z</sup>) &nbsp;&nbsp;<span class="mut">σ(−10)≈0.00005, σ(0)=0.5, σ(+10)≈0.99995</span></div>
+
+  <div class="card">
+    <div class="cardhead">Interactive: one neuron, all knobs exposed <span class="right" id="neuStat"></span></div>
+    <div class="grid2">
+      <div>
+        <div class="srow"><label>input x₁</label><input type="range" id="nx1" min="-2" max="2" step="0.1" value="1"><span class="val" id="nx1v">1.0</span></div>
+        <div class="srow"><label>input x₂</label><input type="range" id="nx2" min="-2" max="2" step="0.1" value="0.5"><span class="val" id="nx2v">0.5</span></div>
+        <div class="srow"><label>weight w₁</label><input type="range" id="nw1" min="-5" max="5" step="0.1" value="2"><span class="val" id="nw1v">2.0</span></div>
+        <div class="srow"><label>weight w₂</label><input type="range" id="nw2" min="-5" max="5" step="0.1" value="-3"><span class="val" id="nw2v">-3.0</span></div>
+        <div class="srow"><label>bias b</label><input type="range" id="nb" min="-5" max="5" step="0.1" value="1"><span class="val" id="nbv">1.0</span></div>
+      </div>
+      <div>
+        <div class="readout" id="neuRead"></div>
+        <p class="small" style="margin-top:10px">Things to try: (1) Make w₂ strongly negative and raise x₂ — watch an <em>inhibitory synapse</em> silence the neuron. (2) Set both weights to 0 — the output depends only on bias: a neuron with an opinion and no evidence. (3) Find two different knob settings that give the same output — the ambiguity training has to resolve.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-q="1"></div>
+
+  <span class="anchor" id="s-line"></span>
+  <h3>A neuron is a line (this is the key insight of the whole course)</h3>
+  <p>Forget biology for a second and ask a geometric question: for which inputs does the neuron fire? The boundary between firing and not-firing is where z is exactly zero:</p>
+  <div class="formula">w₁x₁ + w₂x₂ + b = 0</div>
+  <p>With two inputs, that equation is <b>a straight line</b> in the (x₁, x₂) plane. On one side of the line z &gt; 0 (fire); on the other, z &lt; 0 (silent). The weights control the line's <em>direction</em> (the weight vector points perpendicular to the line, toward the firing side), and the bias <em>slides</em> the line without rotating it. With three inputs the boundary is a plane; with 784 inputs (MNIST!) it's a 783-dimensional "hyperplane" — but the logic never changes:</p>
+  <div class="note">A single neuron, no matter how you set its weights, can only ever say: <b>"which side of my line are you on?"</b> One neuron = one linear separator. Every capability and every limitation of neural networks flows from this fact.</div>
+  <p>You'll see this live in the next section's lab — and see it fail spectacularly right after.</p>
+  <div class="quiz" data-q="2"></div>
+</section>
+<!-- ========== 02 GATES ========== -->
+<span class="anchor" id="s-whygates"></span>
+<section class="lecture">
+  <h2><span class="secno">02</span>Neurons ⇄ Logic Gates</h2>
+  <p class="lead">This is the bridge most courses mumble through. We'll cross it slowly, because once you see that <em>a neuron can be a logic gate</em>, and that <em>circuits of gates can compute anything</em>, you'll understand why anyone believed networks of neurons could be intelligent at all.</p>
+
+  <h3>Why gates matter</h3>
+  <p>Every computer — the one you're using now — is physically built from <b>logic gates</b>: microscopic switches that take binary inputs (1 = true, 0 = false) and output a binary answer. Three of them are foundational:</p>
+  <div class="card">
+    <table class="t">
+      <tr><th>Gate</th><th>Meaning</th><th>00</th><th>01</th><th>10</th><th>11</th></tr>
+      <tr><td>AND</td><td>output 1 only if <b>both</b> inputs are 1</td><td>0</td><td>0</td><td>0</td><td class="ok">1</td></tr>
+      <tr><td>OR</td><td>output 1 if <b>at least one</b> input is 1</td><td>0</td><td class="ok">1</td><td class="ok">1</td><td class="ok">1</td></tr>
+      <tr><td>NOT (1 input)</td><td>flip it</td><td colspan="2">NOT 0 = 1</td><td colspan="2">NOT 1 = 0</td></tr>
+      <tr><td>NAND</td><td>NOT(AND): output 0 <b>only</b> when both are 1</td><td class="ok">1</td><td class="ok">1</td><td class="ok">1</td><td>0</td></tr>
+      <tr><td>XOR</td><td>"exclusive or": <b>exactly one</b> input is 1</td><td>0</td><td class="ok">1</td><td class="ok">1</td><td>0</td></tr>
+    </table>
+    <p class="small">A table like this — every input combination and its required output — is called a <b>truth table</b>. Treat it as a 4-row training dataset: inputs (x₁,x₂), target output y.</p>
+  </div>
+  <p>A classical result of computer science says: <b>with enough NAND gates you can build any computation whatsoever</b> — arithmetic, memory, Chrome. So here's the historic logic of the field, in one chain: <em>if a neuron can act as a gate, then a network of neurons can act as a circuit, and a circuit can compute anything — therefore networks of neurons are, in principle, universal computers.</em> That chain is why a 1958 perceptron made front-page news.</p>
+
+  <span class="anchor" id="s-buildgates"></span>
+  <h3>Lab: build AND, OR, NAND with one neuron</h3>
+  <p>Recall: a neuron fires when <code class="i">z = w₁x₁ + w₂x₂ + b &gt; 0</code>, and its boundary is a line. So "being an AND gate" is a <em>geometry problem</em>: place your line so that (1,1) is on the firing side and the other three corners are not. Let's verify the lecture's AND solution — <code class="i">b=−30, w₁=20, w₂=20</code> — row by row:</p>
+  <div class="card">
+    <table class="t">
+      <tr><th>x₁</th><th>x₂</th><th>z = −30 + 20x₁ + 20x₂</th><th>σ(z)</th><th>AND target</th></tr>
+      <tr><td>0</td><td>0</td><td>−30</td><td>≈ 0.000000000001</td><td class="ok">0 ✓</td></tr>
+      <tr><td>0</td><td>1</td><td>−10</td><td>≈ 0.00005</td><td class="ok">0 ✓</td></tr>
+      <tr><td>1</td><td>0</td><td>−10</td><td>≈ 0.00005</td><td class="ok">0 ✓</td></tr>
+      <tr><td>1</td><td>1</td><td>+10</td><td>≈ 0.99995</td><td class="ok">1 ✓</td></tr>
+    </table>
+    <p class="small">Why such huge weights? Because sigmoid only <em>approaches</em> 0 and 1. At |z| = 10 the output is within 0.005% of a clean binary answer — the neuron is operating in its <b>saturated</b> regime, deliberately. With small weights (say ±1) the outputs would be mushy values like 0.27 and 0.62: a gate with a weak handshake.</p>
+  </div>
+  <p>Two more constructions, same trick:</p>
+  <ul class="tight">
+    <li><b>OR:</b> <code class="i">b=−10, w=20,20</code>. Now a <em>single</em> active input already gives z = +10 → fire. The only change from AND is the bias — the threshold dropped. <em>Same evidence, more easily convinced.</em></li>
+    <li><b>NOT:</b> <code class="i">b=+10, w₁=−20</code>. Input 0 → z=+10 → fire. Input 1 → z=−10 → silent. A negative weight literally inverts the input's influence.</li>
+    <li><b>NAND</b> (you'll need it shortly): negate <em>everything</em> in AND: <code class="i">b=+30, w=−20,−20</code>. This works because of a lovely identity: σ(−z) = 1 − σ(z). Flipping the sign of z flips the answer.</li>
+  </ul>
+
+  <div class="card">
+    <div class="cardhead">Interactive lab: the neuron as a line — earn all three badges <span class="right" id="gateBadges">🏅 none yet</span></div>
+    <div class="grid2">
+      <div>
+        <canvas id="gateCanvas" class="plot" width="420" height="420"></canvas>
+        <p class="small" style="margin-top:8px">Blue region = z &gt; 0 (neuron fires). The four dots are the truth-table inputs; a dot is <b>solid</b> when the target gate wants output 1. Get every solid dot into the blue region and every hollow dot out.</p>
+      </div>
+      <div>
+        <div class="btnrow">
+          <button class="btn ghost on" id="tgAND" onclick="gateTarget('AND')">target: AND</button>
+          <button class="btn ghost" id="tgOR" onclick="gateTarget('OR')">target: OR</button>
+          <button class="btn ghost" id="tgNAND" onclick="gateTarget('NAND')">target: NAND</button>
+          <button class="btn ghost" id="tgXOR" onclick="gateTarget('XOR')">target: XOR 😈</button>
+        </div>
+        <div class="srow"><label>weight w₁</label><input type="range" id="gw1" min="-40" max="40" step="1" value="8"><span class="val" id="gw1v">8</span></div>
+        <div class="srow"><label>weight w₂</label><input type="range" id="gw2" min="-40" max="40" step="1" value="8"><span class="val" id="gw2v">8</span></div>
+        <div class="srow"><label>bias b</label><input type="range" id="gb" min="-60" max="60" step="1" value="-4"><span class="val" id="gbv">-4</span></div>
+        <div class="readout" id="gateRead"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz" data-q="3"></div>
+  <div class="quiz" data-q="4"></div>
+
+  <span class="anchor" id="s-xor"></span>
+  <h3>The XOR crisis of 1969</h3>
+  <p>Now try the 😈 button above. XOR wants the two <em>diagonal</em> corners (0,1) and (1,0) to fire, and the other diagonal (0,0), (1,1) to stay silent. Play with the sliders as long as you like. You will fail — and it's worth feeling that failure in your hands, because the reason is airtight geometry, not lack of imagination:</p>
+  <div class="note warn"><b>Proof sketch (2 sentences).</b> If a line puts (0,1) and (1,0) on its positive side, then every point <em>between</em> them is also on the positive side (a half-plane is convex — it contains the whole segment between any two of its points). But the midpoint of (0,1)–(1,0) is (0.5, 0.5), which is also the midpoint of (0,0)–(1,1) — so by the same argument applied to the negative pair, that point must be on the <em>negative</em> side. Contradiction. <b>No line exists.</b></p>
+  <p style="margin:10px 0 0">Datasets like AND and OR, where some line works, are called <b>linearly separable</b>. XOR is the smallest dataset that isn't.</p></div>
+  <p>In 1969, Marvin Minsky and Seymour Papert published a book (<em>Perceptrons</em>) proving exactly this limitation. The demoralizing headline — "neural networks can't even do XOR" — helped freeze research funding for over a decade: the first <b>AI winter</b>. The tragedy is that the fix was already suspected; what was missing was a practical way to <em>train</em> the fix. That training method (backpropagation, Section 06) is what eventually thawed the field.</p>
+  <p>Best a single neuron can do on XOR's four rows: <b>3 out of 4 correct = 75%</b> (put the line so one corner is misclassified — try it above and watch the counter).</p>
+
+  <span class="anchor" id="s-depth"></span>
+  <h3>Depth to the rescue: XOR as a two-step thought</h3>
+  <p>Here's the escape. XOR can be <em>rephrased</em> using gates we already built:</p>
+  <div class="formula">x₁ XOR x₂ &nbsp;=&nbsp; (x₁ <span class="hl">OR</span> x₂) &nbsp;<span class="o">AND</span>&nbsp; (x₁ <span class="hl">NAND</span> x₂)<br><span class="mut" style="font-size:13.5px">"at least one is on" AND "not both are on" = "exactly one is on"</span></div>
+  <p>Each piece on the right <em>is</em> linearly separable — we built all three neurons above. So wire them up: two neurons in a <b>hidden layer</b> compute OR and NAND in parallel, and one output neuron ANDs their answers. Toggle the inputs and trace the signal:</p>
+
+  <div class="card svgcard">
+    <div class="cardhead">Interactive: the XOR network, wired from your three gates <span class="right">click the input squares</span></div>
+    <svg viewBox="0 0 840 330" width="100%" id="xorSvg">
+      <line id="e11" x1="140" y1="90"  x2="360" y2="90"  stroke="#c8ccd6" stroke-width="3"/>
+      <line id="e12" x1="140" y1="90"  x2="360" y2="240" stroke="#c8ccd6" stroke-width="3"/>
+      <line id="e21" x1="140" y1="240" x2="360" y2="90"  stroke="#c8ccd6" stroke-width="3"/>
+      <line id="e22" x1="140" y1="240" x2="360" y2="240" stroke="#c8ccd6" stroke-width="3"/>
+      <line id="eh1" x1="420" y1="90"  x2="640" y2="165" stroke="#c8ccd6" stroke-width="3"/>
+      <line id="eh2" x1="420" y1="240" x2="640" y2="165" stroke="#c8ccd6" stroke-width="3"/>
+      <line id="eo"  x1="700" y1="165" x2="790" y2="165" stroke="#c8ccd6" stroke-width="3"/>
+      <rect id="xin1" x="80" y="60" width="60" height="60" rx="10" fill="#fff" stroke="#1c2530" stroke-width="2.5" style="cursor:pointer"/>
+      <text id="xin1t" x="110" y="98" text-anchor="middle" font-size="24" font-weight="bold" fill="#1c2530" style="cursor:pointer;user-select:none">1</text>
+      <rect id="xin2" x="80" y="210" width="60" height="60" rx="10" fill="#fff" stroke="#1c2530" stroke-width="2.5" style="cursor:pointer"/>
+      <text id="xin2t" x="110" y="248" text-anchor="middle" font-size="24" font-weight="bold" fill="#1c2530" style="cursor:pointer;user-select:none">0</text>
+      <text x="110" y="45" text-anchor="middle" font-size="12.5" fill="#7b8494">inputs (click!)</text>
+      <circle id="xh1" cx="390" cy="90" r="34" fill="#eef0fd" stroke="#4046e0" stroke-width="2.5"/>
+      <text x="390" y="84" text-anchor="middle" font-size="12" fill="#4046e0" font-weight="bold">OR</text>
+      <text id="xh1t" x="390" y="102" text-anchor="middle" font-size="14" font-family="monospace" fill="#1c2530">–</text>
+      <circle id="xh2" cx="390" cy="240" r="34" fill="#eef0fd" stroke="#4046e0" stroke-width="2.5"/>
+      <text x="390" y="234" text-anchor="middle" font-size="12" fill="#4046e0" font-weight="bold">NAND</text>
+      <text id="xh2t" x="390" y="252" text-anchor="middle" font-size="14" font-family="monospace" fill="#1c2530">–</text>
+      <text x="390" y="305" text-anchor="middle" font-size="12.5" fill="#7b8494">hidden layer: two "feature detectors" working in parallel</text>
+      <circle id="xo" cx="670" cy="165" r="34" fill="#fdf3e7" stroke="#d97a2b" stroke-width="2.5"/>
+      <text x="670" y="159" text-anchor="middle" font-size="12" fill="#d97a2b" font-weight="bold">AND</text>
+      <text id="xot" x="670" y="177" text-anchor="middle" font-size="14" font-family="monospace" fill="#1c2530">–</text>
+      <text id="xans" x="800" y="150" text-anchor="middle" font-size="30" font-weight="bold" fill="#1f8a4c">1</text>
+      <text x="800" y="190" text-anchor="middle" font-size="12.5" fill="#7b8494">XOR</text>
+    </svg>
+    <div class="readout" id="xorRead"></div>
+  </div>
+
+  <p>Three ideas to take from this circuit — they generalize to every network in existence:</p>
+  <ul class="tight">
+    <li><b>Hidden neurons are feature detectors.</b> OR and NAND are <em>new coordinates</em>: in terms of (OR, NAND) instead of (x₁, x₂), the four points get rearranged so that XOR <em>becomes</em> linearly separable, and the output neuron finishes the job with one line. Deep learning in one sentence: <b>each layer re-represents the data so the next layer's linear job gets easier.</b></li>
+    <li><b>Depth buys expressiveness.</b> One neuron = 1 line. One hidden layer = combining several lines into convex-ish regions. More layers = compositions of compositions — arbitrarily curved boundaries. (Your lecture's slide showing 0 vs 3 vs 20 hidden layers carving up a spiral dataset is exactly this.)</li>
+    <li><b>Nobody hand-wires real networks.</b> We just did, for teaching. In practice you fix the architecture, initialize weights <em>randomly</em>, and let training discover its own hidden features — which is literally what the demo on the first screen is doing to this very problem. Scroll up after this section and watch it again; the two hidden "line" kinks it learns are its personal OR/NAND.</li>
+  </ul>
+  <div class="quiz" data-q="5"></div>
+</section>
+
+<!-- ========== 03 NETWORKS ========== -->
+<span class="anchor" id="s-anatomy"></span>
+<section class="lecture">
+  <h2><span class="secno">03</span>Networks &amp; Forward Propagation</h2>
+  <p class="lead">Time to scale from 3 hand-wired neurons to organized layers of thousands — and to build the notation that keeps us sane while doing it.</p>
+
+  <h3>Anatomy &amp; the three sizing rules</h3>
+  <p>A <b>feedforward neural network</b> (FNN / multilayer perceptron) arranges neurons in layers: <b>input layer → hidden layer(s) → output layer</b>. Constraints, per the lecture: information flows strictly forward; each neuron connects to <em>every</em> neuron in the previous layer (a "dense" or "fully-connected" layer); neurons within a layer do <em>not</em> connect to each other; input "neurons" don't compute — they just hold the feature values.</p>
+  <p>Sizing a network involves exactly three decisions:</p>
+  <div class="card">
+    <table class="t">
+      <tr><th>Layer</th><th>Rule</th><th>Worked examples</th></tr>
+      <tr><td>Input</td><td># neurons = <b># features</b></td><td>Table with m rows × n feature columns → <b>n</b> (rows are examples, not features!). A 100×100 grayscale image → 100·100 = <b>10,000</b> (each pixel is a feature). MNIST 28×28 → <b>784</b>. A 100×100 <em>color</em> image → 100·100·3 = <b>30,000</b> (three channels: R,G,B).</td></tr>
+      <tr><td>Output</td><td># neurons = <b># target classes</b> — with two famous exceptions</td><td>{cat, dog, human, tree} → <b>4</b>. Exception 1: exactly <b>two</b> classes → <b>1</b> neuron suffices (output p = P(dog); P(cat) = 1−p). Exception 2: <b>regression</b> (predict a number) → <b>1</b> neuron, linear activation.</td></tr>
+      <tr><td>Hidden</td><td><b>Hyperparameter</b> — your call</td><td>No formula exists. Heuristics: start between input and output sizes, often funnel down (e.g. 784→128→64→10); too few = can't express the pattern (underfit), too many = memorizes noise (overfit, §06) and wastes compute. In practice: try, measure on validation data, adjust.</td></tr>
+    </table>
+  </div>
+  <div class="note deep"><b>"Hyperparameter" vs "parameter" — nail this distinction now.</b> <b>Parameters</b> (weights, biases) are learned by training. <b>Hyperparameters</b> (layer count, neurons per layer, learning rate, batch size, epochs, choice of activation/loss/optimizer) are set by the human <em>before</em> training. When people say "tuning a model," they mean searching over hyperparameters; the parameters tune themselves.</div>
+  <div class="quiz" data-q="6"></div>
+
+  <span class="anchor" id="s-notation"></span>
+  <h3>Notation that scales</h3>
+  <p>With thousands of neurons we need an addressing scheme. Two symbols carry the whole course:</p>
+  <div class="grid2">
+    <div class="card"><div class="cardhead">z<sub>i</sub><sup>(l)</sup></div>
+      <p style="font-size:15px;margin:0">The pre-activation total of <b>neuron i</b> in <b>layer l</b>. Subscript = which neuron, superscript-in-parens = which layer. <code class="i">z₃⁽¹⁾</code> = third neuron of the first hidden layer. After activation it becomes <code class="i">a₃⁽¹⁾ = φ(z₃⁽¹⁾)</code>.</p></div>
+    <div class="card"><div class="cardhead">w<sub>ij</sub><sup>(l)</sup></div>
+      <p style="font-size:15px;margin:0">The weight of the connection <b>into neuron i of layer l, from neuron j of layer l−1</b>. Read the subscripts as <b>⟨destination, source⟩</b> — yes, destination first. <code class="i">w₃₁⁽¹⁾</code> = wire from input #1 into hidden neuron #3. This backwards-feeling order is chosen so the matrix multiplication below works without transposing.</p></div>
+  </div>
+  <p>Collect every weight of layer l into a grid — a <b>matrix</b> W⁽ˡ⁾ with one <em>row per destination neuron</em> and one <em>column per source neuron</em>. If layer l has n<sub>l</sub> neurons and the previous layer has n<sub>l−1</sub>, the matrix is n<sub>l</sub> × n<sub>l−1</sub>, and each layer's entire computation compresses to one line:</p>
+  <div class="formula">Z⁽ˡ⁾ = W⁽ˡ⁾ A⁽ˡ⁻¹⁾ + b⁽ˡ⁾ &nbsp;&nbsp;&nbsp; A⁽ˡ⁾ = φ(Z⁽ˡ⁾) &nbsp;&nbsp;&nbsp;<span class="mut">with A⁽⁰⁾ = X (the input is "layer zero's activation")</span></div>
+  <p class="small">Convention note: your lecture slides write <code class="i">Z = WᵀX + b</code> — same computation, with the matrix stored transposed (source-major instead of destination-major). Both conventions are everywhere in the literature; what's invariant is the <b>shape rule</b>: the weight structure between a 3-neuron layer and a 4-neuron layer holds 3×4 = 12 numbers, plus 4 biases. Always check shapes, never memorize layouts.</p>
+  <div class="quiz" data-q="7"></div>
+
+  <span class="anchor" id="s-forward"></span>
+  <h3>Lab: forward propagation, by hand, with real numbers</h3>
+  <p><b>Forward propagation</b> is the full relay race: X → layer 1 → layer 2 → … → prediction ŷ. There is no better way to internalize it than pushing actual numbers through a network once in your life. Do it here — a 2-3-1 network with ReLU hidden activations and a sigmoid output. Step through every multiply-add:</p>
+  <div class="card">
+    <div class="cardhead">Interactive: forward pass stepper <span class="right" id="fpStat">step 0 / 9</span></div>
+    <div class="grid2">
+      <div>
+        <svg viewBox="0 0 400 320" width="100%">
+          <g id="fpEdges"></g>
+          <circle cx="60" cy="110" r="24" fill="#fff" stroke="#1c2530" stroke-width="2.5"/><text x="60" y="116" text-anchor="middle" font-size="14" font-family="monospace" fill="#1c2530">2</text>
+          <text x="60" y="76" text-anchor="middle" font-size="11.5" fill="#7b8494">x₁</text>
+          <circle cx="60" cy="220" r="24" fill="#fff" stroke="#1c2530" stroke-width="2.5"/><text x="60" y="226" text-anchor="middle" font-size="14" font-family="monospace" fill="#1c2530">1</text>
+          <text x="60" y="262" text-anchor="middle" font-size="11.5" fill="#7b8494">x₂</text>
+          <circle id="fpn1" cx="200" cy="60" r="26" fill="#eef0fd" stroke="#4046e0" stroke-width="2.5"/><text id="fpn1t" x="200" y="66" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#1c2530">?</text>
+          <circle id="fpn2" cx="200" cy="165" r="26" fill="#eef0fd" stroke="#4046e0" stroke-width="2.5"/><text id="fpn2t" x="200" y="171" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#1c2530">?</text>
+          <circle id="fpn3" cx="200" cy="270" r="26" fill="#eef0fd" stroke="#4046e0" stroke-width="2.5"/><text id="fpn3t" x="200" y="276" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#1c2530">?</text>
+          <text x="200" y="22" text-anchor="middle" font-size="11.5" fill="#7b8494">hidden (ReLU)</text>
+          <circle id="fpo" cx="340" cy="165" r="27" fill="#fdf3e7" stroke="#d97a2b" stroke-width="2.5"/><text id="fpot" x="340" y="171" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#1c2530">?</text>
+          <text x="340" y="122" text-anchor="middle" font-size="11.5" fill="#7b8494">output (σ)</text>
+        </svg>
+      </div>
+      <div>
+        <div class="readout" id="fpRead" style="min-height:150px">Weights (row = destination): W⁽¹⁾ = [[0.5, −1], [1, 1], [−0.5, 1]], b⁽¹⁾ = [0, −1, 0.5].<br>Output: w⁽²⁾ = [1, −0.5, 2], b⁽²⁾ = 0.5. Input X = [2, 1].<br><br>Press <b>Next step</b> to compute z₁⁽¹⁾.</div>
+        <div class="btnrow">
+          <button class="btn" onclick="fpNext()">Next step →</button>
+          <button class="btn ghost" onclick="fpReset()">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <span class="anchor" id="s-collapse"></span>
+  <h3>The linear collapse (why we can't skip Section 04)</h3>
+  <p>Suppose we get lazy and skip activation functions — each layer just does its multiply-add. Stack two layers and expand the algebra:</p>
+  <div class="formula">Z⁽²⁾ = W⁽²⁾(W⁽¹⁾X + b⁽¹⁾) + b⁽²⁾ = <span class="hl">(W⁽²⁾W⁽¹⁾)</span>X + <span class="hl">(W⁽²⁾b⁽¹⁾ + b⁽²⁾)</span> = W̃X + b̃</div>
+  <p>The product of two matrices is just another matrix. So two linear layers are <em>exactly equivalent</em> to one linear layer with weights W̃ = W⁽²⁾W⁽¹⁾ — and by induction, so are a hundred. The lecture's phrasing: <b>"y linearly depends on X."</b> The whole tower collapses into a single neuron-per-output, and we're right back at the XOR wall with a 75% ceiling. Nonlinear activations between layers are what prevent the collapse; they're not decoration, they're load-bearing.</p>
+  <div class="quiz" data-q="8"></div>
+</section>
+<!-- ========== 04 ACTIVATIONS ========== -->
+<span class="anchor" id="s-zoo"></span>
+<section class="lecture">
+  <h2><span class="secno">04</span>Activation Functions</h2>
+  <p class="lead">The nonlinearity between layers is a design choice with sharp consequences. Meet the candidates — and, crucially, their <em>derivatives</em>, because training (Section 06) will multiply those derivatives together, layer after layer.</p>
+
+  <h3>The zoo — with derivatives</h3>
+  <div class="card">
+    <div class="btnrow" id="zooBtns">
+      <button class="btn ghost" data-a="step">Step</button>
+      <button class="btn ghost on" data-a="sigmoid">Sigmoid</button>
+      <button class="btn ghost" data-a="tanh">Tanh</button>
+      <button class="btn ghost" data-a="softsign">Softsign</button>
+      <button class="btn ghost" data-a="relu">ReLU</button>
+      <button class="btn ghost" data-a="lrelu">Leaky ReLU</button>
+      <button class="btn ghost" data-a="linear">Linear</button>
+    </div>
+    <div class="srow" style="margin-bottom:2px"><label>show derivative</label><input type="checkbox" id="zooDeriv" checked style="width:auto;accent-color:#d97a2b"><span class="val" style="min-width:0">f′(z)</span></div>
+    <canvas id="zooChart" class="plot" width="840" height="330"></canvas>
+    <div class="readout" id="zooInfo"></div>
+  </div>
+
+  <p>What to look for in each graph, and why it matters:</p>
+  <ul class="tight">
+    <li><b>Step</b> — the original 1943 neuron. Perfectly binary, but its derivative is 0 <em>everywhere</em> (flat left, flat right). Gradient descent steers by derivatives; a function whose derivative is always zero gives it <b>no steering signal at all</b>. This single flaw is why the smooth functions below exist.</li>
+    <li><b>Sigmoid</b> σ(z)=1/(1+e⁻ᶻ) — a smoothed step, output in (0,1). Two properties to memorize: its derivative has the elegant form <b>σ′ = σ(1−σ)</b> (the lecture uses this in backprop), and that derivative <b>peaks at just 0.25</b> — the seed of the vanishing-gradient problem below. Today: output layers of binary classifiers, rarely hidden layers.</li>
+    <li><b>Tanh</b> — a rescaled sigmoid, output in (−1,1), <b>zero-centered</b> (its average output is near 0, which keeps the next layer's inputs balanced — sigmoid's always-positive outputs bias downstream neurons). Better than sigmoid for hidden layers; still saturates at both ends.</li>
+    <li><b>Softsign</b> z/(1+|z|) — tanh's lazy cousin: same shape, but approaches its ±1 ceilings polynomially instead of exponentially (toggle between them and compare the tails). Gentler saturation; niche usage.</li>
+    <li><b>ReLU</b> max(0, z) — the modern default for hidden layers. For positive z the derivative is exactly <b>1</b>: gradients pass through unshrunk, no matter how deep the net. It's also nearly free to compute (one comparison; no exponentials). Cost: everything negative is flattened to 0.</li>
+    <li><b>Leaky ReLU</b> max(0.1z, z) — insurance against ReLU's failure mode ("dying," next subsection): negative inputs keep a small slope instead of a flat 0. The <em>Parametric</em> ReLU variant makes that slope a learnable parameter.</li>
+    <li><b>Linear</b> f(z)=z — legitimate only at the <b>output of a regression</b> network, where the answer must be an unbounded number. In a hidden layer it triggers the §03 collapse.</li>
+  </ul>
+
+  <div class="card">
+    <div class="cardhead">Cheat sheet (lecture's table, annotated)</div>
+    <table class="t">
+      <tr><th>Activation</th><th>Hidden layers?</th><th>Output layer?</th><th>The one-line reason</th></tr>
+      <tr><td>Sigmoid</td><td class="no">✗ avoid</td><td class="ok">✓ binary classification</td><td>output is a probability; hidden use vanishes gradients</td></tr>
+      <tr><td>Tanh</td><td>△ sometimes</td><td class="no">✗ rare</td><td>zero-centered, still saturating</td></tr>
+      <tr><td>ReLU</td><td class="ok">✓ default</td><td class="no">✗</td><td>derivative = 1 when active; cheap</td></tr>
+      <tr><td>Leaky ReLU</td><td class="ok">✓ if neurons die</td><td class="no">✗</td><td>keeps dead neurons trainable</td></tr>
+      <tr><td>Softmax</td><td class="no">✗</td><td class="ok">✓ multi-class</td><td>turns scores into a probability distribution</td></tr>
+      <tr><td>Softsign</td><td>△ niche</td><td class="no">✗</td><td>softer tanh</td></tr>
+      <tr><td>Linear</td><td class="no">✗ (collapse!)</td><td class="ok">✓ regression</td><td>unbounded numeric output</td></tr>
+    </table>
+  </div>
+
+  <span class="anchor" id="s-vanish"></span>
+  <h3>Vanishing gradients — the multiplication of doom</h3>
+  <p>Preview of Section 06 you need right now: to train layer 1 of a deep net, the error signal must travel backward <em>through every layer above it</em>, getting multiplied by each layer's activation derivative along the way. Chain 10 sigmoid layers and, in the best case, the signal shrinks by a factor of 0.25 per layer:</p>
+  <div class="formula">gradient at layer 1 ∝ σ′·σ′·…·σ′ ≤ 0.25¹⁰ ≈ <span class="o">0.00000095</span></div>
+  <p>The early layers receive essentially zero learning signal — they're frozen at their random initialization while the last layers do all the work. This <b>vanishing gradient problem</b> is the main historical reason deep (many-layer) nets didn't work until ReLU (derivative = 1) became standard. Watch it happen:</p>
+  <div class="card">
+    <div class="cardhead">Interactive: gradient strength arriving at each layer <span class="right" id="vgStat"></span></div>
+    <div class="btnrow">
+      <button class="btn ghost on" id="vgSig" onclick="vgMode('sigmoid')">sigmoid layers (×0.25 max, ×0.20 typical)</button>
+      <button class="btn ghost" id="vgRelu" onclick="vgMode('relu')">ReLU layers (×1 when active)</button>
+    </div>
+    <div class="srow"><label>network depth</label><input type="range" id="vgDepth" min="3" max="24" value="12"><span class="val" id="vgDepthV">12</span></div>
+    <canvas id="vgChart" class="plot" width="840" height="300"></canvas>
+    <p class="small" style="margin-top:8px">Log-scale bars: the gradient magnitude reaching each layer during backprop (output layer at right). With sigmoid, early layers of a 20-layer net get gradients ~10¹² times smaller than the last layer — they will effectively never learn. ReLU passes the signal through undiminished (when neurons are active). The flip side: a large negative bias can push a ReLU neuron's z below 0 for <em>every</em> training example — output 0, derivative 0, no gradient, no recovery. A permanently <b>dead neuron</b>. Leaky ReLU is the vaccine.</p>
+  </div>
+  <div class="quiz" data-q="9"></div>
+
+  <span class="anchor" id="s-softmax"></span>
+  <h3>Softmax, dissected</h3>
+  <p>All previous activations are per-neuron. <b>Softmax</b> is different: it operates on the <em>whole output layer at once</em>, converting K raw scores ("logits") into K probabilities that are positive and sum to exactly 1:</p>
+  <div class="formula">p<sub>i</sub> = e<sup>z<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup></div>
+  <p>Why exponentials, not just dividing each score by the total? Three reasons: e<sup>z</sup> is always positive (raw scores can be negative); it's differentiable everywhere; and it <em>amplifies differences</em> — a score 2 points higher gets e² ≈ 7.4× the probability mass. It's a "soft" version of picking the maximum, hence the name.</p>
+  <div class="card">
+    <div class="cardhead">Interactive: three-way softmax <span class="right">note the probabilities always sum to 1.000</span></div>
+    <div class="srow"><label>logit — class "3"</label><input type="range" class="smx" min="-3" max="7" step="0.1" value="1.3"><span class="val">1.3</span></div>
+    <div class="srow"><label>logit — class "7"</label><input type="range" class="smx" min="-3" max="7" step="0.1" value="5.1"><span class="val">5.1</span></div>
+    <div class="srow"><label>logit — class "9"</label><input type="range" class="smx" min="-3" max="7" step="0.1" value="2.2"><span class="val">2.2</span></div>
+    <canvas id="smxChart" class="plot" width="840" height="180"></canvas>
+    <div class="btnrow"><button class="btn ghost" onclick="smxShift(2)">+2 to ALL logits</button><button class="btn ghost" onclick="smxShift(-2)">−2 to ALL logits</button></div>
+    <div class="readout" id="smxNote">Try the ±2 buttons: shifting every logit by the same constant changes <b>nothing</b> — the e<sup>c</sup> factors cancel in the ratio. Softmax only cares about <em>differences</em> between scores. (Real implementations exploit this: they subtract the max logit before exponentiating so e<sup>z</sup> can't overflow. Keras does this for you.)</div>
+  </div>
+  <div class="quiz" data-q="10"></div>
+</section>
+
+<!-- ========== 05 LOSS ========== -->
+<span class="anchor" id="s-lossdef"></span>
+<section class="lecture">
+  <h2><span class="secno">05</span>Loss Functions</h2>
+  <p class="lead">Training needs a target to aim at: one differentiable number measuring "how wrong is the network right now." Designing that number is a craft with real consequences.</p>
+
+  <h3>What makes a valid loss</h3>
+  <p>A loss function J takes all predictions and all true answers and returns a single scalar, subject to three requirements: it must be <b>minimized exactly when predictions are right</b>; it must be <b>differentiable</b> (gradient descent needs slopes); and its slopes should be <b>informative</b> — steeper when more wrong, so bigger errors trigger bigger corrections.</p>
+  <p>This immediately explains a beginner's paradox: <em>why don't we train on accuracy directly, since accuracy is what we care about?</em> Nudge a weight by a hair and accuracy stays exactly 92.41% — it only jumps when some example flips its predicted class. Accuracy is a staircase: <b>flat almost everywhere, with zero derivative</b> — the same fatal flaw as the step activation. So we optimize a smooth surrogate (a loss) and merely <em>report</em> accuracy.</p>
+  <div class="quiz" data-q="11"></div>
+
+  <span class="anchor" id="s-regloss"></span>
+  <h3>Regression losses: the shape of punishment</h3>
+  <p>For predicting numbers, the loss is built from per-example errors e = ŷ − y. The design question: how should error size map to punishment? Compare the four candidates' shapes — the shape <em>is</em> the personality:</p>
+  <div class="card">
+    <div class="cardhead">Interactive: loss vs. error shape comparison</div>
+    <canvas id="lshapeChart" class="plot" width="840" height="320"></canvas>
+    <div class="srow"><label>Huber δ</label><input type="range" id="huberD" min="0.5" max="3" step="0.1" value="1.5"><span class="val" id="huberDv">1.5</span></div>
+    <p class="small" style="margin-top:6px"><b>MSE</b> (e²) — punishment grows quadratically: an error of 10 hurts as much as one hundred errors of 1, so <em>outliers dominate the training signal</em>. Smooth everywhere. · <b>MAE</b> (|e|) — linear punishment, robust to outliers, but has a kink at 0 (awkward gradient exactly where you're nearly right — the gradient stays ±1 even for microscopic errors, causing dithering around the minimum). · <b>Huber</b> — quadratic inside |e|&lt;δ, linear outside: MSE's smoothness near zero, MAE's calm about outliers; the price is tuning δ (drag it!). · <b>Log-cosh</b> — a smooth, tuning-free curve with the same "quadratic center, linear tails" behavior.</p>
+  </div>
+
+  <p>The lecture's worked MSE example, live. The convention with the extra ½ — J = <span class="mono">1/2m · Σ(h(x)−y)²</span> — exists purely so the derivative comes out clean: d/de (½e²) = e, no dangling factor of 2. Reproduce J(w=2, b=5) = 47/14 ≈ 3.36, then beat it:</p>
+  <div class="card">
+    <div class="cardhead">Interactive: fit the line by hand <span class="right" id="mseBestR">best: —</span></div>
+    <canvas id="mseChart" class="plot" width="840" height="340"></canvas>
+    <div class="srow"><label>slope w</label><input type="range" id="mseW" min="0" max="4" step="0.05" value="2"><span class="val" id="mseWv">2.00</span></div>
+    <div class="srow"><label>intercept b</label><input type="range" id="mseB" min="0" max="10" step="0.1" value="5"><span class="val" id="mseBv">5.0</span></div>
+    <div class="readout" id="mseRead"></div>
+  </div>
+  <p class="small">That thing you just did — jiggling parameters, watching J, keeping improvements — is gradient descent performed by a human eyeball. Section 06 mechanizes your eyeball.</p>
+
+  <span class="anchor" id="s-xent"></span>
+  <h3>Cross-entropy, from zero</h3>
+  <p>Classification outputs are probabilities, and squared error is the wrong ruler for probabilities. The right ruler comes from a beautiful idea: <b>measure the surprise</b>. If the true class is "7" and your model assigned that class probability p, define the loss as:</p>
+  <div class="formula">loss = −log(p) &nbsp;&nbsp;&nbsp;<span class="mut">p = 1 → loss 0 · p = 0.5 → 0.69 · p = 0.01 → 4.6 · p → 0 → ∞</span></div>
+  <p>Certain-and-right costs nothing. Uncertain costs a little. <b>Confidently wrong costs without bound</b> — the −log curve goes vertical as p→0. That asymmetry is the point: it makes overconfidence in wrong answers the deadliest sin, which is exactly the incentive you want:</p>
+  <div class="card">
+    <div class="cardhead">Interactive: the −log(p) punishment curve</div>
+    <canvas id="xentChart" class="plot" width="840" height="300"></canvas>
+    <div class="srow"><label>p(true class)</label><input type="range" id="xentP" min="0.005" max="1" step="0.005" value="0.6"><span class="val" id="xentPv">0.60</span></div>
+    <div class="readout" id="xentRead"></div>
+  </div>
+  <p>The three named variants in your lecture are this one idea in three wrappers:</p>
+  <ul class="tight">
+    <li><b>Binary cross-entropy</b> (2 classes, sigmoid output): J = −1/m Σ [y·log(ŷ) + (1−y)·log(1−ŷ)]. Looks scary; isn't. For each example y is 0 or 1, so <em>exactly one</em> of the two terms survives — and it's always "−log(probability assigned to the true class)." The formula is just an if-statement in a trenchcoat.</li>
+    <li><b>Categorical cross-entropy</b> (K classes, softmax output): J = −Σᵢ Σⱼ yᵢⱼ log(ŷᵢⱼ), where the true label is <b>one-hot encoded</b> — digit 7 becomes the vector [0,0,0,0,0,0,0,1,0,0]. The one-hot vector acts as a selector: all terms vanish except −log(p<sub>true</sub>). Same idea, K-way.</li>
+    <li><b>Sparse categorical cross-entropy</b>: identical math, but accepts the label as a plain integer <code class="i">7</code> and does the "select the true class's probability" step by indexing instead of one-hot multiplication. Purely a data-format convenience — and it's what the MNIST code uses, because MNIST labels arrive as integers.</li>
+  </ul>
+  <div class="note deep">Why cross-entropy beats MSE for classification, concretely: with a sigmoid/softmax output, MSE's gradient contains a factor of σ′(z), which ≈ 0 when the neuron is saturated — so a <em>confidently wrong</em> network gets a near-zero correction signal. Cross-entropy's gradient works out to the astonishingly clean <b>(ŷ − y)</b> — the σ′ factor cancels algebraically — so the correction stays proportional to how wrong you are. This "softmax + cross-entropy = clean gradient" pairing is one of the tidiest coincidences in the field, and it's why the two are always used together.</div>
+  <div class="quiz" data-q="12"></div>
+</section>
+<!-- ========== 06 TRAINING ========== -->
+<span class="anchor" id="s-gd"></span>
+<section class="lecture">
+  <h2><span class="secno">06</span>Training</h2>
+  <p class="lead">The lecture's central question — <span class="mono">"How to calculate W and b??"</span> — and its five-step answer: initialize randomly → forward propagate → compute loss → gradient-descend → repeat until convergence. Each step hides real machinery. Let's open all of it.</p>
+
+  <h3>Gradient descent: navigating by slope</h3>
+  <p>Fix everything except one weight w, and plot loss J against it: you get a curve — a 1-D slice of a loss <em>landscape</em> that in reality has one axis per parameter (109,386 axes for our MNIST net). We can't see the landscape, but calculus hands us a compass: the derivative <b>∂J/∂w is the local slope</b>. Positive slope → loss increases to the right → step left. The update rule encodes exactly that, with a step-size knob α (the <b>learning rate</b>):</p>
+  <div class="formula">w := w − <span class="o">α</span> · ∂J/∂w &nbsp;&nbsp;&nbsp;<span class="mut">repeated for every parameter, simultaneously, each step</span></div>
+  <div class="card">
+    <div class="cardhead">Interactive: descend J(w) = 0.35(w−3)² + 0.7 <span class="right">try α = 0.1, then 1.5, then 3.0</span></div>
+    <canvas id="gdChart" class="plot" width="840" height="300"></canvas>
+    <div class="btnrow">
+      <button class="btn" onclick="gdStep()">step</button>
+      <button class="btn ghost" id="gdAutoBtn" onclick="gdAuto()">▶ auto</button>
+      <button class="btn ghost" onclick="gdReset()">↺ random restart</button>
+      <button class="btn ghost" onclick="gdSetLR(0.1)">α=0.1</button>
+      <button class="btn ghost" onclick="gdSetLR(1.5)">α=1.5</button>
+      <button class="btn ghost" onclick="gdSetLR(3.0)">α=3.0</button>
+    </div>
+    <div class="srow"><label>learning rate α</label><input type="range" id="gdLR" min="0.02" max="3.2" step="0.02" value="0.15"><span class="val" id="gdLRv">0.15</span></div>
+    <div class="readout" id="gdRead">Dropped at a random w. Step, and watch the arithmetic.</div>
+  </div>
+  <p>For this parabola the math of the three regimes is fully transparent: each step multiplies the distance-to-minimum (w−3) by the factor <b>(1 − 0.7α)</b>. α=0.1 → ×0.93 per step: smooth, slowish. α=1.5 → ×(−0.05): overshoots to the <em>other side</em> each step but shrinks — converges in a zigzag. α=3.0 → ×(−1.1): each bounce is <em>bigger</em> than the last — <b>divergence</b>, the loss explodes. Real training has exactly these three regimes, minus the ability to see them coming.</p>
+  <div class="quiz" data-q="13"></div>
+
+  <span class="anchor" id="s-backprop"></span>
+  <h3>Backpropagation: the chain rule, industrialized</h3>
+  <p>Gradient descent needs ∂J/∂w for every weight. The catch: a hidden weight influences J only <em>through</em> a chain of intermediaries — w changes z, z changes the activation a, a changes the next layer… eventually changing J. Calculus's <b>chain rule</b> says: multiply the local sensitivities along the chain. For the output layer of the lecture's two-layer network:</p>
+  <div class="formula">∂J/∂W₂ = <span class="hl">∂J/∂A₂</span> · <span class="o">∂A₂/∂Z₂</span> · ∂Z₂/∂W₂</div>
+  <p>Each factor is small, local, and computable from things we already know (the lecture derives all three for MSE + sigmoid):</p>
+  <div class="card">
+    <table class="t">
+      <tr><th>Factor</th><th>Value</th><th>Reading</th></tr>
+      <tr><td>∂J/∂A₂</td><td class="mono">(A₂ − Y)/m</td><td>"How much does the loss care about the final activation?" — proportional to the error itself.</td></tr>
+      <tr><td>∂A₂/∂Z₂</td><td class="mono">A₂(1 − A₂)</td><td>Sigmoid's derivative σ′=σ(1−σ) — the §04 factor that can vanish when saturated.</td></tr>
+      <tr><td>∂Z₂/∂W₂</td><td class="mono">A₁</td><td>Since Z₂ = W₂A₁ + b₂, the weight's leverage equals the input flowing through it. A weight fed by a silent neuron (A₁=0) gets zero gradient — <em>you can't blame a wire that carried no signal.</em></td></tr>
+    </table>
+    <p class="small">Multiply the three, plug into w := w − α·∂J/∂w. For a weight one layer deeper, the chain simply grows: ∂J/∂W₁ = ∂J/∂A₂ · ∂A₂/∂Z₂ · ∂Z₂/∂A₁ · ∂A₁/∂Z₁ · ∂Z₁/∂W₁ — five links, same recipe. Notice the shared prefix: computing layer 2's gradient already produced the first factors needed for layer 1. Backprop is precisely this bookkeeping trick — sweep <em>backward</em> from the loss, reusing each layer's result for the layer below. One forward pass + one backward pass ≈ the cost of just two forward passes, for gradients of <em>every</em> parameter. That efficiency is what makes training 109k (or 175 billion) parameters feasible.</p>
+  </div>
+  <div class="note">Mental model: a restaurant gets a scathing review (the loss). Blame flows backward — the waiter passes a share to the chef, the chef to the supplier — with each handoff <em>weighted by responsibility</em> (the local derivatives). By the end, every employee (weight) knows exactly their contribution to the disaster and adjusts proportionally. The review propagates <b>back</b>; hence backpropagation. Modern frameworks (TensorFlow, PyTorch) build the chain automatically from your code — that's "autodiff" — which is why the MNIST script never mentions a derivative.</div>
+
+  <span class="anchor" id="s-batches"></span>
+  <h3>Batches, epochs, and the vocabulary of <code class="i">model.fit</code></h3>
+  <ul class="tight">
+    <li><b>Batch (batch_size=32):</b> computing the exact loss gradient means averaging over all 60,000 images — one expensive, perfect step. Instead we grab 32 random images, compute a <em>cheap, noisy estimate</em> of the gradient, and step immediately. This is <b>mini-batch stochastic gradient descent (SGD)</b>. The noise is a feature, not a bug: it lets updates happen thousands of times more often, and the jitter helps hop out of bad crevices in the loss landscape.</li>
+    <li><b>Epoch (epochs=20):</b> one full pass through the training set. With 48,000 training images (after the validation split below) and batches of 32: 48,000/32 = <b>1,500 gradient steps per epoch</b>, ×20 epochs = <b>30,000 total updates</b>.</li>
+    <li><b>Optimizer (Adam):</b> plain SGD uses one global α. <b>Adam</b> keeps a running memory of each parameter's recent gradients, giving every one of the 109,386 parameters its own adaptive step size, plus momentum (a moving average that smooths the noisy mini-batch directions). Default choice in practice; the lecture's regression example uses plain <code class="i">'SGD'</code>, the MNIST script uses <code class="i">'adam'</code>.</li>
+  </ul>
+
+  <span class="anchor" id="s-overfit"></span>
+  <h3>Overfitting: memorizing vs. learning</h3>
+  <p>A network with 109k parameters can, given enough epochs, partially <em>memorize</em> 48k training images — driving training loss down while becoming <em>worse</em> on new data, like a student who memorizes past exams instead of learning the subject. Since we care only about performance on unseen data, we monitor it during training: <code class="i">validation_split=0.2</code> quietly reserves 20% of the training data (12,000 images) that the model <b>never trains on</b>, and grades the model on it after every epoch. The two curves tell the story:</p>
+  <div class="card">
+    <div class="cardhead">Interactive: anatomy of a training run <span class="right" id="ofStat"></span></div>
+    <canvas id="ofChart" class="plot" width="840" height="320"></canvas>
+    <div class="srow"><label>train for … epochs</label><input type="range" id="ofEp" min="1" max="100" value="25"><span class="val" id="ofEpV">25</span></div>
+    <div class="readout" id="ofRead"></div>
+  </div>
+  <p>Reading the curves is a core practical skill: <b>both improving</b> → keep training. <b>Training improves, validation stalls/worsens</b> (the gap opens) → overfitting has begun; stop around the validation minimum (<b>early stopping</b>) or add regularization (dropout, weight decay, more data — beyond this lecture, but now you know the names). <b>Both bad</b> → underfitting: the model is too small or the training too short.</p>
+  <div class="quiz" data-q="14"></div>
+</section>
+
+<!-- ========== 07 EVALUATION ========== -->
+<span class="anchor" id="s-regmetrics"></span>
+<section class="lecture">
+  <h2><span class="secno">07</span>Evaluation</h2>
+  <p class="lead">The loss is the machine's compass; metrics are the human's report card. They answer different questions, and for classification the report card has famous traps.</p>
+
+  <h3>Regression metrics</h3>
+  <div class="card">
+    <table class="t">
+      <tr><th>Metric</th><th>Formula</th><th>Interpretation & fine print</th></tr>
+      <tr><td>MAE</td><td class="mono">1/n Σ|y−ŷ|</td><td>"Typical miss size," in the target's own units. Robust to outliers; a house-price model with MAE 12,000 EGP misses by ~12k on average.</td></tr>
+      <tr><td>MSE</td><td class="mono">1/n Σ(y−ŷ)²</td><td>Heavily punishes large misses. Units are <em>squared</em> (EGP² — meaningless to humans), hence…</td></tr>
+      <tr><td>RMSE</td><td class="mono">√MSE</td><td>Back to natural units, still outlier-sensitive. RMSE ≥ MAE always; a large gap between them is itself a diagnostic — it whispers "a few huge errors."</td></tr>
+      <tr><td>R²</td><td class="mono">1 − SS<sub>res</sub>/SS<sub>tot</sub></td><td>"Fraction of the target's variance the model explains." 1 = perfect; 0 = no better than always predicting the mean; <b>negative = worse than the mean</b> (yes, possible — the range is −∞ to 1, as the lecture's slide correctly notes and many textbooks don't).</td></tr>
+    </table>
+  </div>
+
+  <span class="anchor" id="s-confusion"></span>
+  <h3>The confusion matrix — and the accuracy trap</h3>
+  <p>For classification, every prediction lands in one of four cells. Lecture's scenario — an airport gun detector ("positive" = gun):</p>
+  <div class="card">
+    <table class="t">
+      <tr><th></th><th>Predicted: gun</th><th>Predicted: clear</th></tr>
+      <tr><td>Actually a gun</td><td class="ok">TP — caught it</td><td class="no">FN — missed a gun (Type II error)</td></tr>
+      <tr><td>Actually clear</td><td class="no">FP — false alarm (Type I error)</td><td class="ok">TN — correctly waved through</td></tr>
+    </table>
+    <p class="small">The two error types are not symmetric in cost — an FN (missed gun) is a catastrophe, an FP is an annoyed traveler. Metrics exist to expose each error type separately.</p>
+  </div>
+  <div class="card">
+    <div class="cardhead">Interactive: metrics vs. the four cells <span class="right">presets ↓</span></div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="cmPreset(40,10,15,35)">balanced detector</button>
+      <button class="btn ghost" onclick="cmPreset(0,10,0,990)">💀 "99% accurate" screening test</button>
+      <button class="btn ghost" onclick="cmPreset(10,0,600,390)">paranoid alarm</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="srow"><label>TP</label><input type="range" id="cTP" min="0" max="1000" value="40"><span class="val" id="cTPv">40</span></div>
+        <div class="srow"><label>FN (missed)</label><input type="range" id="cFN" min="0" max="1000" value="10"><span class="val" id="cFNv">10</span></div>
+        <div class="srow"><label>FP (false alarm)</label><input type="range" id="cFP" min="0" max="1000" value="15"><span class="val" id="cFPv">15</span></div>
+        <div class="srow"><label>TN</label><input type="range" id="cTN" min="0" max="1000" value="35"><span class="val" id="cTNv">35</span></div>
+      </div>
+      <div class="readout" id="cmRead" style="margin-top:0"></div>
+    </div>
+    <div class="readout" id="cmNote"></div>
+  </div>
+  <p>The four numbers to internalize:</p>
+  <ul class="tight">
+    <li><b>Accuracy</b> = (TP+TN)/all — "fraction correct." Fails catastrophically on imbalanced data: press the 💀 preset. A disease test that says "healthy" to <em>everyone</em> scores 99% accuracy when 1% of patients are sick — while detecting zero cases.</li>
+    <li><b>Precision</b> = TP/(TP+FP) — of my alarms, how many were real? The metric of false-alarm cost (spam filters: don't jail real email).</li>
+    <li><b>Recall</b> = TP/(TP+FN) — of the real positives, how many did I catch? The metric of miss cost (tumors, guns: don't let one through).</li>
+    <li><b>F1</b> = 2PR/(P+R) — the <em>harmonic</em> mean, which (unlike the arithmetic mean) is dragged toward the smaller of the two. P=1.0, R=0.1 gives arithmetic 0.55 but F1 ≈ 0.18 — the harmonic mean refuses to let a great precision paper over a terrible recall. That intolerance is its entire job.</li>
+  </ul>
+  <p class="small">Precision and recall trade off against each other via the decision threshold (a stricter alarm raises precision, lowers recall). Where to sit on that trade-off is a <em>product</em> decision, not a math one.</p>
+  <div class="quiz" data-q="15"></div>
+  <div class="quiz" data-q="16"></div>
+</section>
+<!-- ========== 08 CODE ========== -->
+<span class="anchor" id="s-code1"></span>
+<section class="lecture">
+  <h2><span class="secno">08</span>The Code — <span class="mono" style="font-size:.7em">mnist2'.py</span>, line by line</h2>
+  <p class="lead">The lecture's actual script: ~40 lines that train a digit reader to ~98% accuracy. You now own every concept in it. Click each block open; the commentary connects each line back to its section.</p>
+
+  <div class="cb"><div class="cbh" onclick="this.parentElement.classList.toggle('open')"><span class="l"><span class="n">1</span>Imports</span><span class="arr">▶</span></div>
+  <div class="cbb"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">from</span> tensorflow.keras.datasets <span class="kw">import</span> mnist
+<span class="kw">from</span> tensorflow.keras.models <span class="kw">import</span> Sequential
+<span class="kw">from</span> tensorflow.keras.layers <span class="kw">import</span> Dense</pre>
+  <div class="cbw"><b>numpy</b>: the matrix arithmetic of §03, fast. <b>matplotlib</b>: plotting. <b>keras</b>: the deep-learning framework — it implements forward prop, autodiff/backprop, and optimizers so we declare <em>what</em> the network is, not <em>how</em> to differentiate it. <b>Sequential</b>: "my architecture is a simple forward chain of layers" — the feedforward constraint from §03 as a class name. <b>Dense</b>: a fully-connected layer — every neuron wired to every neuron of the previous layer, exactly the W-matrix picture.</div></div></div>
+
+  <div class="cb"><div class="cbh" onclick="this.parentElement.classList.toggle('open')"><span class="l"><span class="n">2</span>Load & inspect</span><span class="arr">▶</span></div>
+  <div class="cbb"><pre>(x_train, y_train), (x_test, y_test) = mnist.<span class="fn">load_data</span>()
+<span class="fn">print</span>(<span class="st">"Training shape:"</span>, x_train.shape)   <span class="cm"># (60000, 28, 28)</span>
+<span class="fn">print</span>(<span class="st">"Testing shape:"</span>, x_test.shape)     <span class="cm"># (10000, 28, 28)</span>
+
+plt.<span class="fn">figure</span>(figsize=(<span class="nu">10</span>, <span class="nu">4</span>))
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nu">10</span>):
+    plt.<span class="fn">subplot</span>(<span class="nu">2</span>, <span class="nu">5</span>, i + <span class="nu">1</span>)
+    plt.<span class="fn">imshow</span>(x_train[i], cmap=<span class="st">'gray'</span>)
+    plt.<span class="fn">title</span>(f<span class="st">"Label: {y_train[i]}"</span>)
+    plt.<span class="fn">axis</span>(<span class="st">'off'</span>)
+plt.<span class="fn">show</span>()
+<span class="cm">#0 - 255</span></pre>
+  <div class="cbw">MNIST arrives pre-split: <b>60,000 training</b> images (the study material) and <b>10,000 test</b> images (the sealed final exam — §06's overfitting logic is why this wall exists). Each image is a 28×28 grid of integers 0–255 (0 = black, 255 = white — the meaning of the lone <code class="i">#0 - 255</code> comment); each label is a plain integer 0–9. The loop eyeballs ten samples — always look at your data before trusting it. Notice what a "7" is to the machine: 784 brightness numbers, nothing more. Everything the model will ever "know" about handwriting must be squeezed out of those numbers.</div></div></div>
+
+  <div class="cb"><div class="cbh" onclick="this.parentElement.classList.toggle('open')"><span class="l"><span class="n">3</span>Preprocess: normalize + flatten</span><span class="arr">▶</span></div>
+  <div class="cbb"><pre>x_train = x_train / <span class="nu">255.0</span>
+x_test  = x_test  / <span class="nu">255.0</span>
+
+x_train = x_train.<span class="fn">reshape</span>(-<span class="nu">1</span>, <span class="nu">784</span>)
+x_test  = x_test.<span class="fn">reshape</span>(-<span class="nu">1</span>, <span class="nu">784</span>)   <span class="cm"># (60000, 784) / (10000, 784)</span></pre>
+  <div class="cbw"><b>Normalize (÷255):</b> rescales pixels to [0,1]. Why it matters: features on wildly different scales stretch the loss landscape into a long narrow ravine — gradient descent zigzags across the ravine instead of down it, forcing a tiny learning rate. Similar scales → rounder bowl → bigger stable steps → faster training. (Same reason the lecture's regression demos standardize features.)<br><br><b>Flatten (reshape to 784):</b> a Dense layer wants a flat feature vector, so the 28×28 grid unrolls into 784 numbers — §03's Rule 1 gives input size = 784. The <code class="i">-1</code> tells numpy "infer the row count." <b>What this throws away:</b> adjacency. Pixels that were neighbors vertically are now 28 positions apart, and the network gets no hint that pixel 5 and pixel 33 touched. Convolutional networks (CNNs — your course's likely next chapter) exist precisely to keep and exploit that 2-D structure; on flattened MNIST they push accuracy from our ~98% to 99.5%+.</div></div></div>
+
+  <div class="cb"><div class="cbh" onclick="this.parentElement.classList.toggle('open')"><span class="l"><span class="n">4</span>Architecture</span><span class="arr">▶</span></div>
+  <div class="cbb"><pre>model = <span class="fn">Sequential</span>([
+    <span class="fn">Dense</span>(<span class="nu">128</span>, activation=<span class="st">'relu'</span>, input_shape=(<span class="nu">784</span>,)),
+    <span class="fn">Dense</span>(<span class="nu">64</span>,  activation=<span class="st">'relu'</span>),
+    <span class="fn">Dense</span>(<span class="nu">10</span>,  activation=<span class="st">'softmax'</span>)
+])</pre>
+  <div class="cbw">Read with §03's rules: input <b>784</b> (= features, forced), hidden <b>128 → 64</b> with <b>ReLU</b> (free hyperparameter choices — the funnel shape compresses information; ReLU per §04), output <b>10</b> (= classes, forced) with <b>softmax</b> (per-class probabilities summing to 1, §04). Parameter census, layer by layer — weights are (destinations × sources) + biases:
+  <table class="t" style="margin-top:10px">
+    <tr><th>Layer</th><th>Weights</th><th>Biases</th><th>Params</th></tr>
+    <tr><td>784 → 128</td><td class="mono">784×128 = 100,352</td><td class="mono">128</td><td class="mono">100,480</td></tr>
+    <tr><td>128 → 64</td><td class="mono">128×64 = 8,192</td><td class="mono">64</td><td class="mono">8,256</td></tr>
+    <tr><td>64 → 10</td><td class="mono">64×10 = 640</td><td class="mono">10</td><td class="mono">650</td></tr>
+    <tr><td><b>Total</b></td><td></td><td></td><td class="mono"><b>109,386</b></td></tr>
+  </table>
+  Training will find values for all 109,386 of these — starting from random noise. Note the first layer holds 92% of the parameters; that's the price of flattening images into Dense layers.</div></div></div>
+
+  <div class="cb"><div class="cbh" onclick="this.parentElement.classList.toggle('open')"><span class="l"><span class="n">5</span>Compile: pick the rules of the game</span><span class="arr">▶</span></div>
+  <div class="cbb"><pre>model.<span class="fn">compile</span>(
+    optimizer=<span class="st">'adam'</span>,
+    loss=<span class="st">'sparse_categorical_crossentropy'</span>,
+    metrics=[<span class="st">'accuracy'</span>]
+)</pre>
+  <div class="cbw">Three §-references in three lines. <b>optimizer='adam'</b> (§06): gradient descent with per-parameter adaptive learning rates + momentum — the sane default. <b>loss</b> (§05): 10 classes → categorical cross-entropy; labels are raw integers (7, not one-hot [0,…,1,…,0]) → the <em>sparse</em> variant. Softmax output + cross-entropy loss = the clean (ŷ−y) gradient. <b>metrics=['accuracy']</b> (§05/§07): reported for humans every epoch, never differentiated — remember, accuracy is a staircase and can't be trained on directly.</div></div></div>
+
+  <span class="anchor" id="s-code2"></span>
+  <div class="cb"><div class="cbh" onclick="this.parentElement.classList.toggle('open')"><span class="l"><span class="n">6</span>Train</span><span class="arr">▶</span></div>
+  <div class="cbb"><pre>history = model.<span class="fn">fit</span>(
+    x_train, y_train,
+    epochs=<span class="nu">20</span>,
+    batch_size=<span class="nu">32</span>,
+    validation_split=<span class="nu">0.2</span>
+)</pre>
+  <div class="cbw">The single line where all of §06 executes. Under the hood, per step: draw 32 images → forward propagate (§03) → sparse-CE loss (§05) → backprop gradients for all 109,386 parameters (§06) → Adam update. Arithmetic: 60,000 × 0.8 = 48,000 training images (20% held out for validation), 48,000/32 = <b>1,500 steps/epoch</b>, × 20 epochs = <b>30,000 updates</b>. After each epoch, Keras grades the untouched 12,000 validation images and logs <code class="i">val_loss</code>/<code class="i">val_accuracy</code> into <code class="i">history</code> — the overfitting instruments from §06.</div></div></div>
+
+  <div class="cb"><div class="cbh" onclick="this.parentElement.classList.toggle('open')"><span class="l"><span class="n">7</span>The sealed exam + learning curves</span><span class="arr">▶</span></div>
+  <div class="cbb"><pre>test_loss, test_accuracy = model.<span class="fn">evaluate</span>(x_test, y_test)
+<span class="fn">print</span>(<span class="st">"\nTest Accuracy:"</span>, test_accuracy)   <span class="cm"># typically ≈ 0.97–0.98</span>
+
+plt.<span class="fn">plot</span>(history.history[<span class="st">'accuracy'</span>], label=<span class="st">'Training Accuracy'</span>)
+plt.<span class="fn">plot</span>(history.history[<span class="st">'val_accuracy'</span>], label=<span class="st">'Validation Accuracy'</span>)
+<span class="cm"># ... same pair of plots for 'loss' / 'val_loss' ...</span></pre>
+  <div class="cbw"><b>evaluate</b> opens the sealed envelope: 10,000 images the model has never influenced in any way — the only honest number in the whole run. Expect ~97–98%: excellent for a Dense net; the remaining errors are mostly genuinely ambiguous scrawls (and CNNs claw back most of them). The plots are §06's curve-reading exercise on real data: parallel rising curves = healthy; training curve escaping upward while validation flattens = the memorization gap. With 20 epochs on this architecture you'll typically see a mild gap — visible, not alarming.</div></div></div>
+
+  <span class="anchor" id="s-code3"></span>
+  <div class="cb"><div class="cbh" onclick="this.parentElement.classList.toggle('open')"><span class="l"><span class="n">8</span>Predict + argmax</span><span class="arr">▶</span></div>
+  <div class="cbb"><pre>predictions = model.<span class="fn">predict</span>(x_test)   <span class="cm"># shape (10000, 10) — softmax rows</span>
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nu">5</span>):
+    predicted_label = np.<span class="fn">argmax</span>(predictions[i])
+    plt.<span class="fn">imshow</span>(x_test[i].<span class="fn">reshape</span>(<span class="nu">28</span>, <span class="nu">28</span>), cmap=<span class="st">'gray'</span>)
+    plt.<span class="fn">title</span>(f<span class="st">"Actual: {y_test[i]} | Predicted: {predicted_label}"</span>)
+    plt.<span class="fn">show</span>()</pre>
+  <div class="cbw">Each prediction row is 10 softmax probabilities, e.g. <span class="mono">[.001, .002, .01, .04, .001, .002, .001, <b>.93</b>, .003, .01]</span>. <b>np.argmax</b> returns the <em>index</em> of the largest entry — index 7 → "it's a 7." The full-circle moment: 784 raw pixels → two ReLU re-representations (learned feature detectors, the grown-up versions of §02's OR/NAND) → 10 logits → softmax → argmax → answer. <code class="i">reshape(28,28)</code> just un-flattens for display. <b>Why output all 10 probabilities instead of one answer?</b> Training requires it — cross-entropy needs a differentiable probability for the true class, and argmax (another staircase) has no gradient. The probabilities are also free confidence estimates: a 0.93 seven and a 0.41 seven deserve different trust.</div></div></div>
+
+  <div class="card">
+    <div class="cardhead">Experiments to run yourself (Colab, free GPU)</div>
+    <ul class="tight" style="margin-bottom:0">
+      <li>Change <code class="i">Dense(128)</code> → 512 or → 16. Watch params, speed, and the train/val gap move. Which direction overfits?</li>
+      <li>Swap both <code class="i">'relu'</code> → <code class="i">'sigmoid'</code>. Training slows and early epochs crawl — §04's vanishing gradient, live.</li>
+      <li>Delete the <code class="i">/255</code> normalization. Same architecture, notably worse/slower convergence — §08 block 3's ravine.</li>
+      <li>Set <code class="i">epochs=100</code> and plot the curves — find the epoch where validation loss bottoms out. That's where early stopping would halt.</li>
+      <li>Print <code class="i">model.summary()</code> and verify our 109,386 by hand.</li>
+    </ul>
+  </div>
+  <div class="quiz" data-q="17"></div>
+  <div class="quiz" data-q="18"></div>
+</section>
+
+<!-- ========== 09 FINAL BOSS ========== -->
+<span class="anchor" id="s-boss"></span>
+<section class="lecture">
+  <h2><span class="secno">09</span>Final Boss</h2>
+  <p class="lead">Six questions, each spanning at least two sections. No partial credit from vibes — every option's explanation tells you which mental model produced it.</p>
+  <div class="quiz" data-q="19"></div>
+  <div class="quiz" data-q="20"></div>
+  <div class="quiz" data-q="21"></div>
+  <div class="quiz" data-q="22"></div>
+  <div class="quiz" data-q="23"></div>
+  <div class="quiz" data-q="24"></div>
+  <div class="diplo" id="diplo">
+    <div class="big">▓▒░ 🧠 ░▒▓</div>
+    <h2 style="margin-top:14px">Course complete.</h2>
+    <p id="diploScore" style="font-family:var(--mono)"></p>
+    <p class="small">You can now read the MNIST script the way its author does: as ten sections of theory wearing a Python costume. Next stops: run the experiments in §08, then ask about CNNs — the fix for everything flattening destroyed.</p>
+  </div>
+  <div class="card" id="diploHint"><p class="mono small" style="margin:0">Answer all six to see your final score.</p></div>
+  <footer>DL/Scratch — built from the NTI Intro-to-Deep-Learning lecture · sections marked ⛏ go beyond the slides · all demos are live vanilla JS, view-source friendly</footer>
+</section>
+<!--MORE_SECTIONS-->
+</div></div>
+<script>
+"use strict";
+const sig = z => 1/(1+Math.exp(-z));
+const C = id => { const c = document.getElementById(id); return [c.getContext('2d'), c.width, c.height]; };
+const $ = id => document.getElementById(id);
+const MONO = "Consolas, monospace";
+
+/* ================= QUIZ BANK ================= */
+const QZ = [
+{q:`The perceptron existed in <b>1958</b> and backpropagation was well known by <b>1986</b>. Why did deep learning still wait until ~2012 to take over?`,c:1,opts:[
+ {t:`The theory was incomplete — nobody had proven deep networks could represent complex functions until the 2010s.`,why:`Representation power was never the blocker — "universal approximation" results were proven back in 1989. The math sat ready for decades.`},
+ {t:`The missing ingredients were engineering, not math: internet-scale labeled datasets and GPUs to make the massive matrix arithmetic affordable (plus practical fixes like ReLU).`,why:`Exactly. AlexNet (2012) was substantially 1980s ideas + ImageNet's 1.2M labeled photos + gaming GPUs. Deep nets only outrun classical ML when fed huge data (§00's curve), and only train in reasonable time on parallel hardware.`},
+ {t:`Earlier computers couldn't store the weights — networks like ours exceeded available memory.`,why:`Our whole MNIST network is 109,386 floats ≈ 0.4 MB — trivial even for 1990s RAM. The bottleneck was compute <i>speed</i> and labeled <i>data</i>, never storage.`}]},
+
+{q:`A neuron has weights w = [2, −3], bias b = 1, and currently receives x = [1, 1], so z = 2−3+1 = 0 and σ(0) = 0.5. Which <b>single small change</b> pushes the output toward 1?`,c:1,opts:[
+ {t:`Increase x₂ slightly.`,why:`x₂'s weight is <b>−3</b> — an inhibitory synapse. Raising x₂ adds a negative contribution, so z drops below 0 and the output falls <i>toward 0</i>. An input's influence is weight × input; the sign of the weight decides the direction.`},
+ {t:`Decrease x₂ slightly.`,why:`Lowering an input that arrives through a negative weight <i>removes inhibition</i>: z rises above 0 and σ(z) climbs past 0.5. This is the key reading skill: negative weight ⇒ input and output move in opposite directions.`},
+ {t:`Decrease b slightly.`,why:`b adds directly into z, so decreasing it lowers z → output toward 0. Remember b = −threshold: to make the neuron fire more easily you <i>raise</i> the bias.`}]},
+
+{q:`A neuron has w = (1, 1), b = −1.5. For which of the four binary inputs does it fire (z &gt; 0)?`,c:0,opts:[
+ {t:`Only (1,1).`,why:`z(0,0)=−1.5, z(0,1)=z(1,0)=−0.5, z(1,1)=+0.5. Only both-on clears the threshold — this neuron is an <b>AND gate</b> built with small weights. Its line x₁+x₂ = 1.5 cuts between corner (1,1) and the other three.`},
+ {t:`(0,1), (1,0) and (1,1).`,why:`That's <b>OR</b> behavior, which needs the line pushed lower (e.g. b = −0.5). Check the arithmetic here: z(0,1) = 0+1−1.5 = −0.5 &lt; 0 — a single active input does NOT clear a 1.5 threshold when each weight is only 1.`},
+ {t:`None — the weighted sum never beats the threshold.`,why:`(1,1) gives 1+1−1.5 = +0.5 &gt; 0. Both inputs contribute simultaneously; forgetting that they <i>sum</i> is the classic slip.`}]},
+
+{q:`The lecture's AND neuron is (b=−30, w₁=20, w₂=20). Which single edit turns it into a <b>NAND</b> gate?`,c:0,opts:[
+ {t:`Flip every sign: b=+30, w = −20, −20.`,why:`This makes z_new = −z_old for every input, and the sigmoid identity σ(−z) = 1−σ(z) then flips every output: 1↔0. AND inverted is exactly NAND. One identity, one edit.`},
+ {t:`Swap w₁ and w₂.`,why:`The weights are equal (both 20), so swapping changes literally nothing. Even with unequal weights, swapping just relabels the inputs — it can never invert outputs.`},
+ {t:`Change the bias to −10.`,why:`b=−10 with w=20,20 is the lecture's <b>OR</b> gate. OR ≠ NAND: test (0,0) — OR outputs 0, but NAND must output 1.`}]},
+
+{q:`Why does the lecture build gates with huge values (±20, −30) instead of the same-shaped line at ±2, −3?`,c:0,opts:[
+ {t:`Both put the corners on the same sides, but ±20 drives σ deep into saturation — outputs within 0.005% of clean 0/1. At ±2 the "gate" answers 0.27 and 0.73: mushy logic that corrupts anything wired after it.`,why:`Right. Scale w and b up by 10× and every z is 10× bigger: σ(±10) ≈ 0.00005/0.99995 vs σ(±1) ≈ 0.27/0.73. For <i>hand-built</i> logic you want crisp, saturated answers.`},
+ {t:`Small weights would change which side of the line each corner falls on.`,why:`No — multiplying (w₁, w₂, b) by any positive constant leaves the line w·x+b=0 and both half-planes <i>exactly</i> where they were. Only the confidence (steepness of σ along z) changes, never the geometry.`},
+ {t:`Larger weights make the neuron train faster.`,why:`The reverse! In saturation σ′(z) ≈ 0, so gradients through the neuron die (§04's vanishing problem). Saturated regimes are perfect for frozen hand-built gates and terrible for learning — which is precisely why <i>trained</i> networks are initialized with small random weights.`}]},
+
+{q:`In the XOR network, what did the hidden layer fundamentally accomplish?`,c:1,opts:[
+ {t:`It memorized the four truth-table rows.`,why:`Nothing stores rows — the same two neurons with the same fixed weights process every input. If we fed the net (0.9, 0.1) it would still answer sensibly. Networks generalize by geometry, not lookup tables.`},
+ {t:`It re-mapped each input into new coordinates — (OR-ness, NAND-ness) — in which the classes become linearly separable, so the output neuron can finish with one line.`,why:`This is <i>the</i> deep learning idea. In (h₁,h₂)-space the four points land at (0,1),(1,1),(1,1),(1,0) — and now a single line (AND) splits them perfectly. Every hidden layer in every network does this: re-represent the data so the next layer's linear job is easier.`},
+ {t:`It increased the network's precision on the input values.`,why:`The inputs were already exact 0s and 1s — precision was never the problem. The problem was geometric: no single line separates XOR's diagonals. The hidden layer changes the geometry, not the resolution.`}]},
+
+{q:`Dataset: 100×100 <b>RGB</b> images, classes {car, bus, truck, bike, scooter}. Input and output layer sizes?`,c:1,opts:[
+ {t:`10,000 inputs, 5 outputs.`,why:`Forgot the color channels. An RGB pixel is <i>three</i> numbers (red, green, blue), so features = 100×100×3. Grayscale would be 10,000.`},
+ {t:`30,000 inputs, 5 outputs.`,why:`100·100·3 = 30,000 features (Rule 1), and 5 mutually exclusive classes → 5 softmax outputs (Rule 2). Note the input count is <i>forced</i> by the data and the output by the task — only hidden sizes are yours to choose.`},
+ {t:`30,000 inputs, 1 output.`,why:`The single-output exception applies to exactly <b>two</b> classes (output = P(class A)) or to regression. With five classes, one number can't encode a distribution over them — you need five.`}]},
+
+{q:`Decode <code>w₃₅⁽²⁾</code> in the lecture's notation.`,c:0,opts:[
+ {t:`The weight from neuron 5 of layer 1 into neuron 3 of layer 2.`,why:`Subscripts read ⟨destination, source⟩ = ⟨3, 5⟩ — destination first, the famously backwards-feeling part — and the superscript (2) names the <i>destination</i> layer, so the source sits in layer 2−1 = 1. This ordering is what lets W·A work without transposes.`},
+ {t:`The weight from neuron 3 of layer 2 into neuron 5 of layer 3.`,why:`Two misreadings at once: subscripts taken as ⟨source, destination⟩, and the superscript taken as the source layer. Natural guesses — and both backwards by convention.`},
+ {t:`The weight of neuron 3, which lives in layer 5, copy 2.`,why:`Weights don't belong to single neurons — they belong to <i>connections between</i> two neurons, which is why they need two subscripts. 3 and 5 are the two endpoints; (2) is the layer.`}]},
+
+{q:`Strip all activation functions from a 100-layer network and train it on XOR. Best achievable accuracy on the 4 rows?`,c:1,opts:[
+ {t:`100% — a hundred layers is plenty of capacity.`,why:`The §03 algebra kills this: W⁽²⁾(W⁽¹⁾X+b⁽¹⁾)+b⁽²⁾ = (W⁽²⁾W⁽¹⁾)X + (…) — and by induction all 100 layers collapse into ONE linear map. Depth without nonlinearity is an expensive way to compute a single line.`},
+ {t:`75% — three rows out of four.`,why:`Two facts chained: (1) the linear collapse reduces the whole tower to a single linear separator; (2) §02's convexity proof shows no line gets all four XOR points — but a line CAN get three (e.g. an OR-ish line only errs on (1,1)). 3/4 = 75%, the provable ceiling.`},
+ {t:`50% — no better than coin flipping.`,why:`Too pessimistic. Place the line to classify (0,0), (0,1), (1,0) correctly and sacrifice only (1,1): that's 3 of 4. Linear models are limited, not useless.`}]},
+
+{q:`A 10-hidden-layer sigmoid network backpropagates its error. Each layer multiplies the signal by σ′ ≤ 0.25. The gradient reaching layer 1 is at most:`,c:1,opts:[
+ {t:`2.5 — ten layers, 0.25 each.`,why:`That's 0.25 <i>added</i> ten times. The chain rule <b>multiplies</b> local derivatives along the path — that multiplication is the entire mechanism of the vanishing-gradient problem.`},
+ {t:`0.25¹⁰ ≈ 10⁻⁶ — a millionth.`,why:`Ten multiplications by ≤0.25 shrink the signal at least a million-fold — and 0.25 is sigmoid's <i>best case</i> (at z=0); saturated neurons contribute far less. Layer 1 effectively never hears about its mistakes. ReLU's derivative of exactly 1 for active units is the fix.`},
+ {t:`0.25 — the derivative applies once.`,why:`The error must pass through <i>every</i> layer between the loss and layer 1, and every crossing multiplies by that layer's σ′. One factor per layer: ten factors, not one.`}]},
+
+{q:`Add +5 to all 10 logits just before softmax. The output probabilities…`,c:1,opts:[
+ {t:`All increase, since every score went up.`,why:`Probabilities must sum to exactly 1 — they cannot all rise. Any intuition that violates the sum-to-one constraint is instantly wrong; that constraint is softmax's defining property.`},
+ {t:`Don't change at all.`,why:`e^{z+5} = e⁵·e^z, and the common factor e⁵ appears in numerator and denominator — it cancels. Softmax is <b>shift-invariant</b>: only score <i>differences</i> matter. (Implementations exploit this by subtracting the max logit to avoid overflow — the ±2 buttons in the demo.)`},
+ {t:`Keep the same ratios but the predicted class may change.`,why:`Adding a constant preserves the <i>order</i> of the logits, so argmax cannot change — and the ratios are preserved exactly (not approximately), because the shift cancels completely.`}]},
+
+{q:`Accuracy is what we actually care about. Why can't we use it directly as the training loss?`,c:0,opts:[
+ {t:`It's piecewise constant: an infinitesimal weight nudge almost never flips any prediction, so ∂(accuracy)/∂w = 0 almost everywhere — gradient descent receives no signal.`,why:`Accuracy is a staircase over weight space: flat plateaus, sudden jumps. On a plateau the gradient is exactly zero and GD stands still. So we descend a smooth surrogate (cross-entropy) whose slope always points somewhere, and merely <i>report</i> accuracy. Same reason the step activation died in §04.`},
+ {t:`Accuracy is too expensive to compute every step.`,why:`It's actually <i>cheaper</i> than cross-entropy — comparisons instead of logarithms. Cost is not the issue; differentiability is.`},
+ {t:`Accuracy can't be measured on mini-batches.`,why:`It can and is — that's exactly what <code>metrics=['accuracy']</code> prints during training. It's measurable everywhere; it's just not <i>differentiable</i> anywhere useful.`}]},
+
+{q:`The network is confidently wrong: softmax gives the true class p = 0.001. Why does cross-entropy keep learning here while MSE stalls?`,c:1,opts:[
+ {t:`Because CE's loss value (−ln 0.001 ≈ 6.9) is much bigger than MSE's, and bigger loss means bigger updates.`,why:`Updates are driven by the <b>gradient</b>, not the loss value. A vast flat plateau can have enormous loss and zero slope — you'd stand still on Everest-height flatland. Always ask about the derivative, never the altitude.`},
+ {t:`With softmax + CE, the gradient algebraically simplifies to (ŷ − y): the saturation factor σ′ cancels, so a badly wrong network still receives a strong, proportional correction. With MSE the σ′ factor survives — and it's ≈ 0 exactly when the network is confidently wrong.`,why:`The famous cancellation. MSE through a saturated output multiplies by σ′ ≈ 0: the more spectacularly wrong the network, the <i>weaker</i> its correction — a perverse incentive. CE+softmax deletes that factor, leaving error-proportional gradients. This is why the pairing is universal.`},
+ {t:`MSE cannot mathematically be applied to probabilities.`,why:`It can — early neural nets did exactly that, and it's still valid math. It's not <i>illegal</i>, it's <i>poorly conditioned</i>: gradients vanish precisely in the confidently-wrong regime where you need them most.`}]},
+
+{q:`For J = 0.35(w−3)², each GD step multiplies the distance (w−3) by the factor (1 − 0.7α). Which learning rate <b>diverges</b>?`,c:2,opts:[
+ {t:`α = 1.0`,why:`Factor = 1−0.7 = +0.30: each step keeps 30% of the distance, same side. Fast, smooth, monotone convergence — the boring ideal.`},
+ {t:`α = 2.0`,why:`Factor = −0.40: <i>negative</i>, so every step overshoots to the other side of the valley — but |−0.4| &lt; 1, so each bounce is smaller. A converging zigzag: ugly, still safe. Overshooting ≠ diverging.`},
+ {t:`α = 3.0`,why:`Factor = −1.10: |factor| &gt; 1 means each bounce is <i>bigger</i> than the last — oscillation with growing amplitude, loss → ∞. The boundary sits at α = 2/0.7 ≈ 2.86. Real networks have the same three regimes; you just can't compute the boundary in advance — you find it by watching the loss explode.`}]},
+
+{q:`Epoch 1 ends: training accuracy 87%, validation accuracy 90% — validation is <b>higher</b>. Is something broken?`,c:1,opts:[
+ {t:`Yes — validation data is unseen, so it must always score lower than training data.`,why:`"Unseen" doesn't mean "harder" — both sets are drawn from the same distribution. And there's a measurement artifact that makes this exact pattern <i>expected</i> — see the correct option.`},
+ {t:`Normal: Keras reports training accuracy averaged over the whole epoch — including the clueless first batches — while validation runs once at epoch's end using the final, improved weights.`,why:`Early in training the model improves enormously <i>within</i> a single epoch, so the epoch-average (train) trails the end-of-epoch snapshot (val). The gap flips positive once learning slows. Knowing your instruments beats panicking at them.`},
+ {t:`It proves validation images leaked into the training set.`,why:`Leakage does inflate validation scores, but it can't be diagnosed from one early epoch — the averaging artifact fully explains this pattern. Suspect leakage only when validation stays implausibly high (or above train) deep into training. Right worry, wrong evidence.`}]},
+
+{q:`A screening test's confusion matrix: TP=0, FN=10, FP=0, TN=990. Which statement is true?`,c:1,opts:[
+ {t:`Precision is 100% — it never raised a false alarm.`,why:`Precision = TP/(TP+FP) = 0/0 — <i>undefined</i>, not 100%. A model that never alarms has no precision to evaluate. (Libraries typically report 0 with a warning.) Never award a ratio for refusing to play.`},
+ {t:`Recall = 0/10 = 0 exposes it: of ten real positives it caught none. The 99% accuracy is inherited entirely from the 990 easy negatives.`,why:`The accuracy paradox in one row of numbers. With 1% prevalence, "say no to everyone" scores 99% while detecting nothing. This is why medical ML papers lead with recall (sensitivity), not accuracy — and why you pressed the 💀 preset above.`},
+ {t:`99% accuracy clears the bar for deployment.`,why:`It detects zero cases — deploying it means every sick patient is told they're fine. Accuracy without a look at the class balance and the FN cost is not a metric, it's a decoration.`}]},
+
+{q:`A detector has precision 1.00 and recall 0.10. Its F1 score is…`,c:1,opts:[
+ {t:`≈ 0.55 — the average of the two.`,why:`That's the <i>arithmetic</i> mean, and F1 deliberately isn't one. Arithmetic averaging would let a perfect precision paper over a catastrophic recall — exactly what F1 exists to prevent.`},
+ {t:`≈ 0.18.`,why:`F1 = 2PR/(P+R) = 2(1.0)(0.1)/1.1 ≈ 0.182. The harmonic mean is dragged toward the <i>smaller</i> input — both numbers must be good for F1 to be good. One excellent score cannot rescue a terrible one.`},
+ {t:`0.10 — F1 equals the worse of the two.`,why:`F1 isn't min(P,R) either — it sits between the minimum and the arithmetic mean (here: between 0.10 and 0.55). It punishes imbalance hard but does still give partial credit for the stronger side.`}]},
+
+{q:`Delete the <code>x/255</code> normalization and train on raw 0–255 pixels. What actually happens?`,c:1,opts:[
+ {t:`Identical results — the first layer's weights simply learn to be 255× smaller.`,why:`An equivalent <i>minimum</i> exists, but training is a <i>journey</i>, not a destination: with inputs 255× larger, first-layer gradients are 255× larger, the loss surface becomes a stretched ravine, and the same learning rate now overshoots (§06's α=3 regime). Where you can converge ≠ how you get there.`},
+ {t:`Training becomes slower and less stable at the same learning rate; you'd have to retune α and would still typically converge worse.`,why:`Feature scale sets the curvature of the loss surface. Mismatched scales = elongated ravine = zigzagging descent = tiny safe α. The one-line division buys a rounder bowl and a faster, calmer descent — highest value-per-character line in the script.`},
+ {t:`The network errors out — Dense layers only accept inputs between 0 and 1.`,why:`No such rule: Dense layers happily consume any real numbers (later hidden activations aren't in [0,1] anyway). Normalization is about optimization <i>quality</i>, not validity.`}]},
+
+{q:`Initialize every weight in the network to exactly 0 (biases too) and start training. What happens?`,c:1,opts:[
+ {t:`Fine — the first gradient updates break the tie between neurons.`,why:`They never do. Identical neurons receive identical gradients (same inputs, same symmetric role in the loss) and take identical steps — so they're <i>still identical</i> after the update, and after every update thereafter. Symmetry, once perfect, is self-preserving.`},
+ {t:`Every neuron in a layer remains a perfect clone of its siblings forever — the 128-neuron layer behaves as one neuron. This is why step 1 of the recipe says initialize <em>randomly</em>.`,why:`The symmetry-breaking argument: clones compute the same output, get the same blame, make the same update, stay clones. Your 109,386-parameter network collapses to ~3 effective neurons. Random initialization isn't sloppiness — it's the mechanism that lets neurons specialize into different feature detectors.`},
+ {t:`Backpropagation crashes with a division by zero.`,why:`Backprop never divides by weights — it's multiplications of activations, derivatives, and weights (fine with zeros). The failure is silent and structural, which is worse than a crash: the code runs, the loss even decreases a little, and the model quietly underperforms.`}]},
+
+/* ---- FINAL BOSS 19-24 ---- */
+{q:`<b>Boss 1.</b> A network is 784 → 256 (ReLU) → 10 (softmax). Total trainable parameters?`,c:0,opts:[
+ {t:`203,530`,why:`(784×256 + 256) + (256×10 + 10) = 200,960 + 2,570 = 203,530. Weights count ⟨destinations × sources⟩ and every neuron carries one bias. If you got this, the shape machinery of §03 is yours.`},
+ {t:`203,264`,why:`= 200,704 + 2,560: the weights alone. You dropped both bias vectors — 266 parameters that are just as trainable as any weight. <code>model.summary()</code> would rat you out immediately.`},
+ {t:`1,050`,why:`= 784 + 256 + 10: you added the layer sizes. Parameters live on <i>connections</i> (products of adjacent sizes), not on neurons (sums). This confusion is why people underestimate how fast networks grow — products explode, sums don't.`}]},
+
+{q:`<b>Boss 2.</b> Task: predict an apartment's <b>price</b> from 40 features. Which output-layer + loss combo is coherent?`,c:0,opts:[
+ {t:`Dense(1, linear) + MSE (or Huber if the market has outlier mansions).`,why:`Regression: one unbounded numeric output (linear — §04's only legit hidden-layer-banned function), squared-error family loss (§05). Huber if a few 100× outliers would hijack MSE's quadratic attention.`},
+ {t:`Dense(1, sigmoid) + binary cross-entropy.`,why:`Sigmoid caps output in (0,1) — this model can only predict prices between 0 and 1 pound. BCE additionally treats the output as a class probability. Every piece is for classification; the task is regression. Activation must match the <i>range of the answer</i>.`},
+ {t:`Dense(10, softmax) + sparse categorical cross-entropy.`,why:`This invents 10 categories that don't exist and forces their "prices" to sum to 1 like probabilities. Softmax outputs a distribution over discrete classes — a price is a point on a continuum. (Binning prices into ranges CAN be done, but then you've changed the task.)`}]},
+
+{q:`<b>Boss 3.</b> Which hidden-pair + output wiring computes XOR? (Verify mentally on (0,1) and (1,1).)`,c:0,opts:[
+ {t:`h₁ = OR, h₂ = NAND, output = AND.`,why:`(0,1): OR=1, NAND=1 → AND=1 ✓. (1,1): OR=1, NAND=0 → 0 ✓. (0,0): 0,1 → 0 ✓. (1,0): 1,1 → 1 ✓. "At least one, but not both" — all four rows check out.`},
+ {t:`h₁ = AND, h₂ = OR, output = OR.`,why:`OR(AND, OR) = OR always (AND is true only when OR already is — the AND adds nothing). Test (1,1): output 1, but XOR demands 0. You've built an expensive OR gate.`},
+ {t:`h₁ = AND, h₂ = NAND, output = AND.`,why:`AND(AND, NAND) = AND(P, NOT P) = always 0 — a statement and its negation are never both true. Fails (0,1), which needs 1. You've built a very elaborate wire to ground.`}]},
+
+{q:`<b>Boss 4.</b> Final epoch: train accuracy 99.8%, validation 97.9%. Your teammate declares overfitting and demands immediate regularization. Best judgment?`,c:1,opts:[
+ {t:`Agree — any gap means overfitting; add dropout, L2, and shrink the network now.`,why:`A ~2-point gap at convergence is <i>normal and expected</i> — the model has simply seen the training data. Reflexive regularization on a healthy model usually costs validation accuracy. Overfitting is a <i>trend</i> diagnosis, not a snapshot diagnosis.`},
+ {t:`Look at the validation curve across epochs: if val accuracy is stable/climbing, the gap is benign; act only if val <em>degrades</em> while train improves.`,why:`The §06 skill applied. Overfitting = the gap <i>growing</i> because validation gets worse. A static gap with flat-or-rising validation is just the train/val baseline offset. Curves over snapshots, trends over numbers.`},
+ {t:`Evaluate on the test set to settle the argument.`,why:`The test set is a sealed, use-once final exam. Using it to make training decisions turns it into a second validation set — every peek leaks information, and your final "unbiased" number quietly stops being one. This is one of the most common real-world ML sins.`}]},
+
+{q:`<b>Boss 5.</b> Why does the MNIST network output 10 probabilities instead of just printing the winning digit?`,c:0,opts:[
+ {t:`Training demands a differentiable handle: cross-entropy needs p(true class) with a slope, and argmax is a staircase — a network that output only the final answer could never learn. The probabilities also carry calibrated confidence for free.`,why:`The two-part truth. (1) Learning: gradients must flow from the loss back through the outputs — argmax has zero gradient everywhere (§05's staircase argument, third appearance in this course). (2) Deployment: a 0.93-seven and a 0.41-seven should be handled differently by any serious system.`},
+ {t:`Ten outputs are computationally faster than one.`,why:`Backwards if anything — ten outputs cost slightly more. Efficiency has nothing to do with it; differentiability does.`},
+ {t:`Keras requires at least two output neurons.`,why:`Dense(1) is ubiquitous — every binary classifier and every regression net ends in one neuron. Framework rules aren't the reason; calculus is.`}]},
+
+{q:`<b>Boss 6.</b> A ReLU hidden neuron ends up with z &lt; 0 for <em>every</em> training example ("dead"). Without leaky ReLU, why can't gradient descent revive it?`,c:0,opts:[
+ {t:`Every gradient into its incoming weights contains the factor ReLU′(z) = 0, so ∂J/∂w = 0 for all of them — the updates are exactly zero, forever.`,why:`Chain rule + ReLU's flat left half. The neuron outputs 0, its local derivative is 0, so no error signal ever crosses it to reach its weights. Frozen at the scene of the crime. Leaky ReLU's 0.1 slope keeps a trickle of gradient alive precisely for this rescue.`},
+ {t:`The optimizer detects the dead neuron and prunes it to save computation.`,why:`Nothing is detected or removed — the neuron keeps consuming multiply-adds every forward pass while contributing nothing. It's mathematically frozen, not administratively deleted. (Real pruning exists, but it's a separate, deliberate procedure.)`},
+ {t:`Its outgoing weights still receive gradients and will eventually revive it.`,why:`Subtle, but no: the outgoing weights' gradients contain the factor a = 0 (the dead neuron's output — §06's "can't blame a wire that carried no signal"), so they freeze too. And even if they moved, outgoing weights can't change the neuron's own z. Death is total.`}]}
+];
+
+/* quiz renderer */
+const BOSS = [19,20,21,22,23,24];
+let bossDone = {}, bossRight = 0;
+document.querySelectorAll('.quiz').forEach(el => {
+  const idx = +el.dataset.q, d = QZ[idx];
+  if(!d) return;
+  let h = `<div class="qtag">QUIZ · ${BOSS.includes(idx)?'FINAL BOSS':'CHECK YOURSELF'}</div><div class="qq">${d.q}</div>`;
+  d.opts.forEach((o,i)=>{
+    h += `<div class="qopt" data-i="${i}"><span class="tag">${'ABC'[i]}</span>${o.t}
+      <div class="qwhy ${i===d.c?'good':'bad'}"><span class="lab">${i===d.c?'✓ WHY THIS IS RIGHT':'✗ WHY THIS IS WRONG'}</span> — ${o.why}</div></div>`;
+  });
+  h += `<div class="qverdict"></div>`;
+  el.innerHTML = h;
+  let done = false;
+  el.querySelectorAll('.qopt').forEach(opt=>{
+    opt.addEventListener('click',()=>{
+      if(done) return; done = true;
+      const pick = +opt.dataset.i;
+      el.querySelectorAll('.qopt').forEach(o2=>{
+        const i2 = +o2.dataset.i;
+        o2.classList.add('revealed','dim');
+        if(i2===d.c) o2.classList.add('correct');
+        else if(i2===pick) o2.classList.add('wrongpick');
+      });
+      const v = el.querySelector('.qverdict');
+      v.classList.add('show');
+      v.style.color = pick===d.c ? 'var(--good)' : 'var(--bad)';
+      v.textContent = pick===d.c ? '✓ correct — read the other options’ explanations anyway; the wrong answers are where the learning is.' : `✗ you picked ${'ABC'[pick]} — the reasoning under each option shows which mental model produced it.`;
+      if(BOSS.includes(idx) && !bossDone[idx]){
+        bossDone[idx]=true; if(pick===d.c) bossRight++;
+        if(BOSS.every(b=>bossDone[b])){
+          $('diplo').classList.add('show');
+          $('diploScore').textContent = `Final boss: ${bossRight} / ${BOSS.length}` + (bossRight===6 ? ' — flawless.' : bossRight>=4 ? ' — strong. Revisit the ones you missed.' : ' — the explanations above are your reading list.');
+          $('diploHint').style.display='none';
+        }
+      }
+    });
+  });
+});
+
+/* ================= SCROLLSPY ================= */
+const navLinks = Array.from(document.querySelectorAll('nav .sub a'));
+const anchors = navLinks.map(a => ({a, el: document.getElementById(a.getAttribute('href').slice(1))}));
+function spy(){
+  const y = window.scrollY + 180;
+  let best = anchors[0];
+  anchors.forEach(x => { if(x.el && x.el.offsetTop <= y) best = x; });
+  navLinks.forEach(l => l.classList.toggle('on', l === best.a));
+}
+window.addEventListener('scroll', spy, {passive:true});
+
+/* ================= HERO: LIVE XOR TRAINER ================= */
+const XD = [[0,0,0],[0,1,1],[1,0,1],[1,1,0]];
+let hW1, hb1, hW2, hb2, hSteps;
+function heroInit(){
+  const r = () => (Math.random()*2-1)*1.2;
+  hW1 = [[r(),r()],[r(),r()],[r(),r()],[r(),r()]];
+  hb1 = [r(),r(),r(),r()];
+  hW2 = [r(),r(),r(),r()]; hb2 = r(); hSteps = 0;
+}
+function heroFwd(x1,x2){
+  const h=[],hz=[];
+  for(let j=0;j<4;j++){ const z=hW1[j][0]*x1+hW1[j][1]*x2+hb1[j]; hz.push(z); h.push(Math.tanh(z)); }
+  let z2=hb2; for(let j=0;j<4;j++) z2+=hW2[j]*h[j];
+  return {h, o: sig(z2)};
+}
+function heroTrain(n){
+  const lr=0.9;
+  for(let s=0;s<n;s++){
+    const gW1=[[0,0],[0,0],[0,0],[0,0]], gb1=[0,0,0,0], gW2=[0,0,0,0]; let gb2=0;
+    for(const [x1,x2,y] of XD){
+      const {h,o}=heroFwd(x1,x2);
+      const dz2=(o-y)/4;
+      for(let j=0;j<4;j++){
+        gW2[j]+=dz2*h[j];
+        const dz1=dz2*hW2[j]*(1-h[j]*h[j]);
+        gW1[j][0]+=dz1*x1; gW1[j][1]+=dz1*x2; gb1[j]+=dz1;
+      }
+      gb2+=dz2;
+    }
+    for(let j=0;j<4;j++){ hW2[j]-=lr*gW2[j]; hb1[j]-=lr*gb1[j]; hW1[j][0]-=lr*gW1[j][0]; hW1[j][1]-=lr*gW1[j][1]; }
+    hb2-=lr*gb2; hSteps++;
+  }
+}
+function heroLoss(){
+  let L=0;
+  for(const [x1,x2,y] of XD){ const o=heroFwd(x1,x2).o; L += -(y*Math.log(o+1e-9)+(1-y)*Math.log(1-o+1e-9)); }
+  return L/4;
+}
+function heroDraw(){
+  const [g,W,H]=C('heroCanvas');
+  const N=42, cw=W/N, m=v=>-0.5+v*2.0; // map cell → input in [-0.5,1.5]
+  for(let i=0;i<N;i++) for(let j=0;j<N;j++){
+    const p=heroFwd(m(i/N),m(1-j/N)).o, conf=Math.min(1,Math.abs(p-0.5)*2);
+    g.fillStyle = p>0.5 ? `rgba(64,70,224,${0.12+conf*0.45})` : `rgba(217,122,43,${0.10+conf*0.38})`;
+    g.fillRect(i*cw,j*(H/N),cw+1,H/N+1);
+  }
+  const px=v=>(v+0.5)/2*W, py=v=>H-(v+0.5)/2*H;
+  for(const [x1,x2,y] of XD){
+    g.beginPath(); g.arc(px(x1),py(x2),11,0,7);
+    g.fillStyle = y? '#1c2530' : '#fdfdfb'; g.fill();
+    g.lineWidth=3; g.strokeStyle = y? '#fff':'#1c2530'; g.stroke();
+  }
+  g.font='12px '+MONO; g.fillStyle='#5c6470';
+  g.fillText('dark dot = target 1, light = target 0',12,H-10);
+}
+function heroLoop(){
+  if(hSteps<6000){ heroTrain(25); heroDraw();
+    $('heroStat').textContent = `step ${hSteps} · loss ${heroLoss().toFixed(4)}`;
+  }
+  requestAnimationFrame(heroLoop);
+}
+function heroRestart(){ heroInit(); }
+
+/* ================= PERF CHART ================= */
+function drawPerf(){
+  const [g,W,H]=C('perfChart'); g.clearRect(0,0,W,H);
+  const amt=+$('perfAmt').value; $('perfAmtV').textContent=amt+'%';
+  const pad=46;
+  g.strokeStyle='#d9d5ca'; g.lineWidth=1.5;
+  g.beginPath(); g.moveTo(pad,12); g.lineTo(pad,H-pad); g.lineTo(W-12,H-pad); g.stroke();
+  g.fillStyle='#7b8494'; g.font='12px '+MONO;
+  g.fillText('performance ↑',10,24); g.fillText('data →',W-70,H-14);
+  const cs=[
+    ['classical ML','#c93a3a',x=>0.55*(1-Math.exp(-x*9))],
+    ['small NN','#9aa0ab',x=>0.68*(1-Math.exp(-x*3.2))],
+    ['medium NN','#4046e0',x=>0.85*(1-Math.exp(-x*2.2))],
+    ['large NN','#1f8a4c',x=>1.00*(1-Math.exp(-x*1.6))]];
+  cs.forEach(([n,c,f])=>{
+    g.strokeStyle=c; g.lineWidth=2.6; g.beginPath();
+    const xm=amt/100;
+    for(let t=0;t<=xm+0.001;t+=0.01){
+      const x=pad+t*(W-pad-90), y=(H-pad)-f(t)*(H-pad-36);
+      t===0?g.moveTo(x,y):g.lineTo(x,y);
+    }
+    g.stroke();
+    g.fillStyle=c; g.font='bold 12px '+MONO;
+    g.fillText(n, pad+xm*(W-pad-90)+6, (H-pad)-f(xm)*(H-pad-36)+4);
+  });
+}
+
+/* ================= NEURON KNOBS ================= */
+function neuUpd(){
+  const x1=+$('nx1').value,x2=+$('nx2').value,w1=+$('nw1').value,w2=+$('nw2').value,b=+$('nb').value;
+  ['nx1','nx2','nw1','nw2','nb'].forEach(id=>$(id+'v').textContent=(+$(id).value).toFixed(1));
+  const z=w1*x1+w2*x2+b, o=sig(z);
+  $('neuRead').innerHTML=
+   `z = w₁x₁ + w₂x₂ + b<br>&nbsp;&nbsp;= (${w1.toFixed(1)})(${x1.toFixed(1)}) + (${w2.toFixed(1)})(${x2.toFixed(1)}) + (${b.toFixed(1)})<br>&nbsp;&nbsp;= <b>${z.toFixed(2)}</b><br>σ(z) = <b>${o.toFixed(3)}</b> → ${o>0.5?'<span class="win">FIRES</span> (z above threshold)':'<span class="lose">silent</span> (z below threshold)'}`;
+  $('neuStat').textContent = `z=${z.toFixed(2)} · σ(z)=${o.toFixed(3)}`;
+}
+['nx1','nx2','nw1','nw2','nb'].forEach(id=>$(id).addEventListener('input',neuUpd));
+
+/* ================= GATE LAB ================= */
+const GTGT={AND:[0,0,0,1],OR:[0,1,1,1],NAND:[1,1,1,0],XOR:[0,1,1,0]};
+let gTarget='AND', gBadges=new Set();
+function gateTarget(t){
+  gTarget=t;
+  ['AND','OR','NAND','XOR'].forEach(k=>$('tg'+k).classList.toggle('on',k===t));
+  gateDraw();
+}
+function gateDraw(){
+  const w1=+$('gw1').value,w2=+$('gw2').value,b=+$('gb').value;
+  $('gw1v').textContent=w1; $('gw2v').textContent=w2; $('gbv').textContent=b;
+  const [g,W,H]=C('gateCanvas'); g.clearRect(0,0,W,H);
+  const lo=-0.55,hi=1.65, X=v=>(v-lo)/(hi-lo)*W, Y=v=>H-(v-lo)/(hi-lo)*H;
+  // shade z>0
+  const N=60;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    const x=lo+(hi-lo)*i/N, y=lo+(hi-lo)*(1-j/N);
+    if(w1*x+w2*y+b>0){ g.fillStyle='rgba(64,70,224,.14)'; g.fillRect(i*W/N,j*H/N,W/N+1,H/N+1); }
+  }
+  // grid axes
+  g.strokeStyle='#d9d5ca'; g.lineWidth=1.2;
+  g.beginPath(); g.moveTo(X(0),0); g.lineTo(X(0),H); g.moveTo(0,Y(0)); g.lineTo(W,Y(0)); g.stroke();
+  g.fillStyle='#7b8494'; g.font='11px '+MONO;
+  g.fillText('x₁→',W-34,Y(0)-6); g.fillText('x₂↑',X(0)+6,14);
+  // boundary line w1x+w2y+b=0
+  g.strokeStyle='#1c2530'; g.lineWidth=2.5; g.beginPath();
+  if(Math.abs(w2)>0.001){
+    g.moveTo(X(lo),Y((-b-w1*lo)/w2)); g.lineTo(X(hi),Y((-b-w1*hi)/w2));
+  } else if(Math.abs(w1)>0.001){
+    g.moveTo(X(-b/w1),0); g.lineTo(X(-b/w1),H);
+  }
+  g.stroke();
+  // corners
+  const tg=GTGT[gTarget]; const pts=[[0,0],[0,1],[1,0],[1,1]];
+  let correct=0, rows='';
+  pts.forEach(([x,y],i)=>{
+    const z=w1*x+w2*y+b, out=sig(z)>0.5?1:0, want=tg[i], ok=out===want;
+    if(ok) correct++;
+    g.beginPath(); g.arc(X(x),Y(y),12,0,7);
+    g.fillStyle = want? '#1c2530':'#fdfdfb'; g.fill();
+    g.lineWidth=3.5; g.strokeStyle= ok? '#1f8a4c':'#c93a3a'; g.stroke();
+    rows+=`(${x},${y}): z=${z.toFixed(0).padStart(4)} → σ≈${sig(z)<0.001?'0.000':sig(z)>0.999?'1.000':sig(z).toFixed(3)} → ${out} &nbsp;target ${want} ${ok?'<span class="win">✓</span>':'<span class="lose">✗</span>'}<br>`;
+  });
+  let msg;
+  if(correct===4){
+    if(gTarget!=='XOR'){ gBadges.add(gTarget);
+      msg=`<span class="win">★ ${gTarget} built!</span> All four rows correct — your line separates the truth table.`;
+    } else msg='';
+  } else if(gTarget==='XOR' && correct===3){
+    msg=`<span class="lose">3/4 — and that is the provable maximum.</span> Whichever corner you sacrifice, one always stays wrong. No slider setting reaches 4/4 (see the proof below).`;
+  } else {
+    msg=`${correct}/4 correct — ${gTarget==='XOR'?'keep trying (spoiler: geometry wins)':'adjust the line: get every solid dot inside the blue region, every hollow dot outside'}.`;
+  }
+  $('gateRead').innerHTML = `<span class="mono">${rows}</span>${msg}`;
+  $('gateBadges').textContent = gBadges.size? '🏅 '+Array.from(gBadges).join(' · ') : '🏅 none yet';
+}
+['gw1','gw2','gb'].forEach(id=>$(id).addEventListener('input',gateDraw));
+
+/* ================= XOR TRACE ================= */
+let xa=1, xb=0;
+function xorUpd(){
+  $('xin1t').textContent=xa; $('xin2t').textContent=xb;
+  $('xin1').setAttribute('fill', xa? '#1c2530':'#fff');
+  $('xin1t').setAttribute('fill', xa? '#fff':'#1c2530');
+  $('xin2').setAttribute('fill', xb? '#1c2530':'#fff');
+  $('xin2t').setAttribute('fill', xb? '#fff':'#1c2530');
+  const h1=sig(20*xa+20*xb-10), h2=sig(-20*xa-20*xb+30), o=sig(20*h1+20*h2-30);
+  $('xh1t').textContent=h1.toFixed(2); $('xh2t').textContent=h2.toFixed(2); $('xot').textContent=o.toFixed(2);
+  const on=(id,v)=>$(id).setAttribute('stroke', v?'#4046e0':'#dcd8cd');
+  on('e11',xa); on('e12',xa); on('e21',xb); on('e22',xb);
+  on('eh1',h1>0.5); on('eh2',h2>0.5); on('eo',o>0.5);
+  $('xans').textContent = o>0.5?1:0;
+  $('xans').setAttribute('fill', o>0.5? '#1f8a4c':'#c93a3a');
+  $('xorRead').innerHTML =
+   `OR neuron: σ(20·${xa} + 20·${xb} − 10) = σ(${20*xa+20*xb-10}) ≈ ${h1.toFixed(2)} &nbsp;·&nbsp; NAND neuron: σ(−20·${xa} − 20·${xb} + 30) = σ(${-20*xa-20*xb+30}) ≈ ${h2.toFixed(2)} &nbsp;·&nbsp; AND of those: σ(20·${h1.toFixed(2)} + 20·${h2.toFixed(2)} − 30) ≈ <b>${o.toFixed(2)}</b> → ${xa} XOR ${xb} = <b>${o>0.5?1:0}</b> ✓`;
+}
+['xin1','xin1t'].forEach(id=>$(id).addEventListener('click',()=>{xa=1-xa;xorUpd();}));
+['xin2','xin2t'].forEach(id=>$(id).addEventListener('click',()=>{xb=1-xb;xorUpd();}));
+
+/* ================= FORWARD STEPPER ================= */
+const FP = {
+  edges:[['fe11',60,110,200,60],['fe12',60,220,200,60],['fe21',60,110,200,165],['fe22',60,220,200,165],
+         ['fe31',60,110,200,270],['fe32',60,220,200,270],['fo1',200,60,340,165],['fo2',200,165,340,165],['fo3',200,270,340,165]],
+  steps:[
+   {r:`<b>Step 1 — z₁⁽¹⁾</b> (row 1 of W⁽¹⁾ · X + b₁):<br>z₁⁽¹⁾ = (0.5)(2) + (−1)(1) + 0 = 1 − 1 + 0 = <b>0</b>`, e:['fe11','fe12'], n:{fpn1t:'z=0'}},
+   {r:`<b>Step 2 — activate:</b> a₁⁽¹⁾ = ReLU(0) = <b>0</b>. Exactly at the hinge — this neuron contributes nothing downstream for this input.`, e:[], n:{fpn1t:'a=0'}},
+   {r:`<b>Step 3 — z₂⁽¹⁾:</b> (1)(2) + (1)(1) + (−1) = 2 + 1 − 1 = <b>2</b>`, e:['fe21','fe22'], n:{fpn2t:'z=2'}},
+   {r:`<b>Step 4 — activate:</b> a₂⁽¹⁾ = ReLU(2) = <b>2</b>. Positive → passes through unchanged (derivative 1, remember §04).`, e:[], n:{fpn2t:'a=2'}},
+   {r:`<b>Step 5 — z₃⁽¹⁾:</b> (−0.5)(2) + (1)(1) + 0.5 = −1 + 1 + 0.5 = <b>0.5</b>`, e:['fe31','fe32'], n:{fpn3t:'z=.5'}},
+   {r:`<b>Step 6 — activate:</b> a₃⁽¹⁾ = ReLU(0.5) = <b>0.5</b>. Hidden layer's re-representation of the input: X=[2,1] became A⁽¹⁾=[0, 2, 0.5].`, e:[], n:{fpn3t:'a=.5'}},
+   {r:`<b>Step 7 — output z:</b> w⁽²⁾·A⁽¹⁾ + b⁽²⁾ = (1)(0) + (−0.5)(2) + (2)(0.5) + 0.5 = 0 − 1 + 1 + 0.5 = <b>0.5</b><br>Note neuron 1's weight was irrelevant — its activation was 0. Silent neurons exert no influence (and, in backprop, receive no blame).`, e:['fo1','fo2','fo3'], n:{fpot:'z=.5'}},
+   {r:`<b>Step 8 — final activation:</b> ŷ = σ(0.5) = 1/(1+e⁻⁰·⁵) = <b>0.622</b>`, e:[], n:{fpot:'.622'}},
+   {r:`<b>Step 9 — interpretation:</b> the network says "class 1 with probability 0.622" — mild confidence. That's one complete <b>forward pass</b>: two matrix-vector products, two activations. MNIST's net does the identical dance with matrices of 100k numbers, ~30,000× per training run. You have now done by hand the thing GPUs were invented for.`, e:[], n:{}}
+  ]
+};
+let fpI=0;
+function fpBuild(){
+  const gr=$('fpEdges');
+  gr.innerHTML = FP.edges.map(([id,x1,y1,x2,y2])=>`<line id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#dcd8cd" stroke-width="2.5"/>`).join('');
+}
+function fpNext(){
+  if(fpI>=FP.steps.length) return;
+  const s=FP.steps[fpI];
+  FP.edges.forEach(([id])=>$(id).setAttribute('stroke','#dcd8cd'));
+  s.e.forEach(id=>$(id).setAttribute('stroke','#d97a2b'));
+  Object.entries(s.n).forEach(([id,t])=>$(id).textContent=t);
+  $('fpRead').innerHTML=s.r;
+  fpI++; $('fpStat').textContent=`step ${fpI} / ${FP.steps.length}`;
+}
+function fpReset(){
+  fpI=0; $('fpStat').textContent='step 0 / 9';
+  ['fpn1t','fpn2t','fpn3t','fpot'].forEach(id=>$(id).textContent='?');
+  FP.edges.forEach(([id])=>$(id).setAttribute('stroke','#dcd8cd'));
+  $('fpRead').innerHTML='Weights (row = destination): W⁽¹⁾ = [[0.5, −1], [1, 1], [−0.5, 1]], b⁽¹⁾ = [0, −1, 0.5].<br>Output: w⁽²⁾ = [1, −0.5, 2], b⁽²⁾ = 0.5. Input X = [2, 1].<br><br>Press <b>Next step</b> to compute z₁⁽¹⁾.';
+}
+
+/* ================= ACTIVATION ZOO ================= */
+const ZOO={
+ step:{f:z=>z<0?0:1, d:z=>0, ym:1.6, info:`<b>Step</b> — the 1943 original. Output brutally binary; derivative 0 everywhere (undefined exactly at 0). Zero derivative = zero learning signal: untrainable by gradient descent, which is the whole reason smooth activations exist.`},
+ sigmoid:{f:z=>sig(z), d:z=>sig(z)*(1-sig(z)), ym:1.6, info:`<b>Sigmoid</b> σ(z)=1/(1+e⁻ᶻ). Range (0,1) → readable as probability. Derivative σ(1−σ): peaks at just <b>0.25</b> (see the orange bump), ~0 in the tails. Fine as a binary output layer; in deep hidden stacks the 0.25 ceiling compounds into vanishing gradients.`},
+ tanh:{f:Math.tanh, d:z=>1-Math.tanh(z)**2, ym:1.6, info:`<b>Tanh</b> — a stretched sigmoid: range (−1,1), zero-centered (healthier statistics for the next layer), derivative peaks at 1.0 but still collapses in the tails. tanh(z) = 2σ(2z)−1 — same family, same saturation disease.`},
+ softsign:{f:z=>z/(1+Math.abs(z)), d:z=>1/(1+Math.abs(z))**2, ym:1.6, info:`<b>Softsign</b> z/(1+|z|) — tanh's shape with lazier, polynomial tails (compare how slowly it commits to ±1). Gentler saturation, occasionally used, never mainstream.`},
+ relu:{f:z=>Math.max(0,z), d:z=>z>0?1:0, ym:4, info:`<b>ReLU</b> max(0,z) — the modern default. Derivative exactly <b>1</b> for z&gt;0: gradients cross unshrunk regardless of depth. Costs one comparison. Weakness: the entire left half is flat-zero → "dead neuron" risk (final boss question 6).`},
+ lrelu:{f:z=>z>0?z:0.1*z, d:z=>z>0?1:0.1, ym:4, info:`<b>Leaky ReLU</b> max(0.1z, z) — ReLU with a survival slope: negative inputs keep derivative 0.1 instead of 0, so a mis-initialized neuron can climb back. Parametric ReLU learns that slope per-neuron as a trainable parameter.`},
+ linear:{f:z=>z, d:z=>1, ym:4, info:`<b>Linear</b> f(z)=z — no-op. Legitimate exactly once: the output layer of a regression network (unbounded numeric answers). Anywhere else it triggers §03's collapse — the layer contributes nothing that the surrounding matrices couldn't.`}
+};
+let zooCur='sigmoid';
+function zooDraw(){
+  const a=ZOO[zooCur], [g,W,H]=C('zooChart'); g.clearRect(0,0,W,H);
+  const R=6, X=z=>40+(z+R)/(2*R)*(W-60), ymin=-1.7, ymax=a.ym, Y=v=>(H-26)-(v-ymin)/(ymax-ymin)*(H-44);
+  g.strokeStyle='#e0dcd1'; g.lineWidth=1;
+  g.beginPath(); g.moveTo(X(0),8); g.lineTo(X(0),H-16); g.moveTo(40,Y(0)); g.lineTo(W-16,Y(0)); g.stroke();
+  [[1,'1'],[-1,'−1']].forEach(([v,t])=>{ if(v<ymax&&v>ymin){
+    g.strokeStyle='#eceade'; g.setLineDash([4,4]); g.beginPath(); g.moveTo(40,Y(v)); g.lineTo(W-16,Y(v)); g.stroke(); g.setLineDash([]);
+    g.fillStyle='#9aa0ab'; g.font='11px '+MONO; g.fillText(t,18,Y(v)+4);}});
+  if($('zooDeriv').checked){
+    g.strokeStyle='#d97a2b'; g.lineWidth=2.2; g.setLineDash([6,4]); g.beginPath();
+    let first=true;
+    for(let z=-R;z<=R;z+=0.02){ const y=Y(a.d(z)); if(first){g.moveTo(X(z),y);first=false;} else g.lineTo(X(z),y); }
+    g.stroke(); g.setLineDash([]);
+    g.fillStyle='#d97a2b'; g.font='bold 12px '+MONO; g.fillText("f′(z) dashed",W-130,26);
+  }
+  g.strokeStyle='#4046e0'; g.lineWidth=3; g.beginPath();
+  let f1=true;
+  for(let z=-R;z<=R;z+=0.02){ const y=Y(a.f(z)); if(f1){g.moveTo(X(z),y);f1=false;} else g.lineTo(X(z),y); }
+  g.stroke();
+  $('zooInfo').innerHTML=a.info;
+}
+document.querySelectorAll('#zooBtns button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#zooBtns button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); zooCur=b.dataset.a; zooDraw();
+}));
+$('zooDeriv').addEventListener('change',zooDraw);
+
+/* ================= VANISHING GRADIENT ================= */
+let vgM='sigmoid';
+function vgMode(m){ vgM=m; $('vgSig').classList.toggle('on',m==='sigmoid'); $('vgRelu').classList.toggle('on',m==='relu'); vgDraw(); }
+function vgDraw(){
+  const depth=+$('vgDepth').value; $('vgDepthV').textContent=depth;
+  const f = vgM==='sigmoid'?0.2:1.0;
+  const [g,W,H]=C('vgChart'); g.clearRect(0,0,W,H);
+  const bw=(W-80)/depth;
+  g.fillStyle='#7b8494'; g.font='11.5px '+MONO;
+  g.fillText('|gradient| (log scale) per layer — output layer at right',44,18);
+  for(let i=1;i<=depth;i++){
+    const grad=Math.pow(f,depth-i);
+    const hFrac=Math.max(0,(Math.log10(grad)+14)/14);
+    const bh=hFrac*(H-70);
+    g.fillStyle = grad<1e-6 ? '#c93a3a' : grad<1e-2 ? '#d97a2b' : '#4046e0';
+    g.fillRect(44+(i-1)*bw, H-34-bh, bw*0.72, bh);
+    if(depth<=14 || i===1 || i===depth){ g.fillStyle='#9aa0ab'; g.fillText('L'+i, 44+(i-1)*bw, H-18); }
+  }
+  const g1=Math.pow(f,depth-1);
+  $('vgStat').textContent = `layer-1 gradient ≈ ${g1<0.001? g1.toExponential(1): g1.toFixed(3)}`;
+}
+$('vgDepth').addEventListener('input',vgDraw);
+
+/* ================= SOFTMAX ================= */
+function smxDraw(){
+  const s=[...document.querySelectorAll('.smx')], zs=s.map(x=>+x.value);
+  s.forEach(x=>x.nextElementSibling.textContent=(+x.value).toFixed(1));
+  const ex=zs.map(z=>Math.exp(z)), sum=ex.reduce((a,b)=>a+b), ps=ex.map(e=>e/sum);
+  const [g,W,H]=C('smxChart'); g.clearRect(0,0,W,H);
+  const lab=['class "3"','class "7"','class "9"'], col=['#1c2530','#4046e0','#9aa0ab'];
+  ps.forEach((p,i)=>{
+    const y=14+i*54, bw=p*(W-250);
+    g.fillStyle=col[i]; g.fillRect(140,y,Math.max(bw,2),32);
+    g.fillStyle='#1c2530'; g.font='13px '+MONO;
+    g.fillText(lab[i],16,y+21);
+    g.font='bold 13px '+MONO; g.fillText((p*100).toFixed(1)+'%',150+Math.max(bw,2),y+21);
+  });
+}
+function smxShift(d){
+  document.querySelectorAll('.smx').forEach(s=>{ s.value=Math.max(-3,Math.min(7,+s.value+d)); });
+  smxDraw();
+}
+document.querySelectorAll('.smx').forEach(s=>s.addEventListener('input',smxDraw));
+
+/* ================= LOSS SHAPES ================= */
+function lshapeDraw(){
+  const d=+$('huberD').value; $('huberDv').textContent=d.toFixed(1);
+  const [g,W,H]=C('lshapeChart'); g.clearRect(0,0,W,H);
+  const R=4, X=e=>40+(e+R)/(2*R)*(W-60), ymax=8, Y=v=>(H-26)-v/ymax*(H-48);
+  g.strokeStyle='#e0dcd1'; g.beginPath(); g.moveTo(X(0),8); g.lineTo(X(0),H-18); g.moveTo(40,Y(0)); g.lineTo(W-14,Y(0)); g.stroke();
+  g.fillStyle='#7b8494'; g.font='11.5px '+MONO; g.fillText('loss ↑',12,20); g.fillText('error e →',W-90,H-8);
+  const fns=[
+    ['MSE  e²','#4046e0',e=>e*e],
+    ['MAE  |e|','#1c2530',e=>Math.abs(e)],
+    [`Huber δ=${d.toFixed(1)}`,'#d97a2b',e=>Math.abs(e)<d?0.5*e*e:d*(Math.abs(e)-0.5*d)],
+    ['log-cosh','#1f8a4c',e=>Math.log(Math.cosh(e))]];
+  fns.forEach(([n,c,f],i)=>{
+    g.strokeStyle=c; g.lineWidth=2.4; g.beginPath(); let f1=true;
+    for(let e=-R;e<=R;e+=0.02){ const v=Math.min(f(e),ymax); if(f1){g.moveTo(X(e),Y(v));f1=false;} else g.lineTo(X(e),Y(v)); }
+    g.stroke();
+    g.fillStyle=c; g.font='bold 12px '+MONO; g.fillText(n, 52, 30+i*17);
+  });
+}
+$('huberD').addEventListener('input',lshapeDraw);
+
+/* ================= MSE PLAYGROUND ================= */
+const MD=[[1,7],[2,8],[2,7],[3,9],[4,11],[5,10],[5,12]];
+let mseBest=Infinity;
+function mseDraw(){
+  const w=+$('mseW').value,b=+$('mseB').value;
+  $('mseWv').textContent=w.toFixed(2); $('mseBv').textContent=b.toFixed(1);
+  let s=0; MD.forEach(([x,y])=>{const e=b+w*x-y; s+=e*e;});
+  const J=s/(2*MD.length);
+  if(J<mseBest){mseBest=J; $('mseBestR').textContent='best: '+J.toFixed(3);}
+  const [g,W,H]=C('mseChart'); g.clearRect(0,0,W,H);
+  const pad=44, X=x=>pad+x/6*(W-pad-24), Y=y=>(H-pad)-y/15*(H-pad-18);
+  g.strokeStyle='#d9d5ca'; g.beginPath(); g.moveTo(pad,10); g.lineTo(pad,H-pad); g.lineTo(W-12,H-pad); g.stroke();
+  g.fillStyle='#9aa0ab'; g.font='11px '+MONO;
+  for(let i=0;i<=6;i++) g.fillText(i,X(i)-3,H-pad+16);
+  for(let i=0;i<=15;i+=5) g.fillText(i,pad-24,Y(i)+4);
+  MD.forEach(([x,y])=>{
+    g.strokeStyle='rgba(201,58,58,.55)'; g.setLineDash([4,3]); g.lineWidth=2;
+    g.beginPath(); g.moveTo(X(x),Y(y)); g.lineTo(X(x),Y(b+w*x)); g.stroke(); g.setLineDash([]);
+  });
+  g.strokeStyle='#4046e0'; g.lineWidth=2.6; g.beginPath(); g.moveTo(X(0),Y(b)); g.lineTo(X(6),Y(b+6*w)); g.stroke();
+  MD.forEach(([x,y])=>{ g.fillStyle='#1c2530'; g.beginPath(); g.arc(X(x),Y(y),6,0,7); g.fill();
+    g.strokeStyle='#fff'; g.lineWidth=2; g.stroke(); });
+  g.fillStyle='#4046e0'; g.font='bold 13px '+MONO;
+  g.fillText(`h(x) = ${b.toFixed(1)} + ${w.toFixed(2)}·x    J = ${J.toFixed(3)}`, pad+10, 24);
+  let m;
+  if(Math.abs(w-2)<0.03&&Math.abs(b-5)<0.15) m='Reproducing the lecture: errors² are 0,1,4,4,4,25,9 → J = 47/14 ≈ <b>3.357</b>. The dashed red residuals are the individual errors being squared.';
+  else if(J<0.30) m=`<span class="win">J = ${J.toFixed(3)} — essentially the optimum.</span> The exact least-squares solution is w≈1.14, b≈5.58, J≈0.266. You just solved a regression by eyeball descent.`;
+  else if(J<0.6) m=`J = ${J.toFixed(3)} — very close. The true optimum (w≈1.14, b≈5.58) reaches J≈0.266.`;
+  else if(J<3.357) m=`J = ${J.toFixed(3)} — better than the lecture's example (3.357). The optimum is near 0.52; keep going.`;
+  else m=`J = ${J.toFixed(3)}. Shrink the dashed residuals — note how the two outlier-ish points at x=5 fight each other; MSE forces a compromise weighted by squared distance.`;
+  $('mseRead').innerHTML=m;
+}
+['mseW','mseB'].forEach(id=>$(id).addEventListener('input',mseDraw));
+
+/* ================= CROSS-ENTROPY CURVE ================= */
+function xentDraw(){
+  const p=+$('xentP').value; $('xentPv').textContent=p.toFixed(2);
+  const [g,W,H]=C('xentChart'); g.clearRect(0,0,W,H);
+  const X=v=>50+v*(W-70), ymax=6, Y=v=>(H-30)-Math.min(v,ymax)/ymax*(H-50);
+  g.strokeStyle='#d9d5ca'; g.beginPath(); g.moveTo(50,10); g.lineTo(50,H-30); g.lineTo(W-14,H-30); g.stroke();
+  g.fillStyle='#7b8494'; g.font='11.5px '+MONO;
+  g.fillText('loss = −ln(p)',12,20); g.fillText('p(true class) →',W-140,H-10);
+  [0,0.5,1].forEach(v=>g.fillText(v,X(v)-6,H-14));
+  g.strokeStyle='#4046e0'; g.lineWidth=2.8; g.beginPath(); let f1=true;
+  for(let v=0.003;v<=1;v+=0.003){ const y=Y(-Math.log(v)); if(f1){g.moveTo(X(v),y);f1=false;} else g.lineTo(X(v),y); }
+  g.stroke();
+  const L=-Math.log(p);
+  g.fillStyle='#d97a2b'; g.beginPath(); g.arc(X(p),Y(L),7,0,7); g.fill();
+  g.strokeStyle='#fff'; g.lineWidth=2; g.stroke();
+  const verdict = p>0.9?'confident and right — almost free.': p>0.5?'right-ish; modest charge.': p>0.15?'wrong side of 50% — the bill grows.':'confidently wrong — the −log wall. Doubling your p from here halves almost nothing; the curve is vertical.';
+  $('xentRead').innerHTML=`p = ${p.toFixed(2)} → loss = −ln(${p.toFixed(2)}) = <b>${L.toFixed(2)}</b> — ${verdict}`;
+}
+$('xentP').addEventListener('input',xentDraw);
+
+/* ================= GRADIENT DESCENT ================= */
+const gdF=w=>0.35*(w-3)*(w-3)+0.7, gdG=w=>0.7*(w-3);
+let gdW=7.4, gdN=0, gdT=null, gdTrail=[];
+function gdDraw(){
+  const [g,W,H]=C('gdChart'); g.clearRect(0,0,W,H);
+  const X=w=>40+(w+3)/12*(W-60), Y=v=>(H-32)-v/11*(H-56);
+  g.strokeStyle='#4046e0'; g.lineWidth=2.6; g.beginPath(); let f1=true;
+  for(let w=-3;w<=9;w+=0.05){ const y=Y(gdF(w)); if(f1){g.moveTo(X(w),y);f1=false;} else g.lineTo(X(w),y); }
+  g.stroke();
+  g.fillStyle='#7b8494'; g.font='11.5px '+MONO;
+  g.fillText('J(w) ↑',12,20); g.fillText('w →',W-50,H-10);
+  g.fillStyle='#1f8a4c'; g.fillText('minimum at w=3',X(3)-52,Y(0.7)+22);
+  g.strokeStyle='rgba(217,122,43,.5)'; g.lineWidth=2;
+  for(let i=1;i<gdTrail.length;i++){
+    g.beginPath(); g.moveTo(X(gdTrail[i-1]),Y(gdF(gdTrail[i-1]))); g.lineTo(X(gdTrail[i]),Y(gdF(gdTrail[i]))); g.stroke();
+    g.fillStyle='rgba(217,122,43,.65)'; g.beginPath(); g.arc(X(gdTrail[i-1]),Y(gdF(gdTrail[i-1])),3.5,0,7); g.fill();
+  }
+  const bx=X(gdW), by=Y(gdF(gdW));
+  g.fillStyle='#1c2530'; g.beginPath(); g.arc(bx,by,8,0,7); g.fill();
+  g.strokeStyle='#fff'; g.lineWidth=2.5; g.stroke();
+  g.fillStyle='#1c2530'; g.font='bold 12px '+MONO;
+  g.fillText(`w=${gdW.toFixed(2)} J=${gdF(gdW).toFixed(2)}`, Math.min(bx+12,W-150), Math.max(by-14,16));
+}
+function gdStep(){
+  const lr=+$('gdLR').value, gr=gdG(gdW), fac=1-0.7*lr;
+  gdTrail.push(gdW); if(gdTrail.length>50) gdTrail.shift();
+  gdW=gdW-lr*gr; gdN++;
+  if(Math.abs(gdW-3)>60){
+    $('gdRead').innerHTML=`<span class="lose">💥 Diverged</span> after ${gdN} steps — |1−0.7α| = ${Math.abs(fac).toFixed(2)} &gt; 1, every bounce grew. Lower α and restart.`;
+    gdW=Math.min(Math.max(gdW,-3),9); gdDraw(); return;
+  }
+  gdDraw();
+  if(Math.abs(gr)<0.02) $('gdRead').innerHTML=`<span class="win">Converged</span> in ${gdN} steps — slope ≈ 0, so the update w := w − α·(∂J/∂w) stops moving. "Iterate until converge" achieved.`;
+  else $('gdRead').innerHTML=`step ${gdN}: slope = ${gr.toFixed(2)}, update: w := ${gdTrail[gdTrail.length-1].toFixed(2)} − ${lr.toFixed(2)}·(${gr.toFixed(2)}) = <b>${gdW.toFixed(2)}</b> &nbsp;·&nbsp; per-step factor (1−0.7α) = ${fac.toFixed(2)} ${Math.abs(fac)>1?'<span class="lose">|factor|&gt;1 → divergence incoming</span>':fac<0?'(overshooting zigzag, shrinking)':'(smooth descent)'}`;
+}
+function gdAuto(){
+  if(gdT){clearInterval(gdT); gdT=null; $('gdAutoBtn').textContent='▶ auto'; return;}
+  $('gdAutoBtn').textContent='⏸ stop';
+  gdT=setInterval(()=>{ gdStep(); if(Math.abs(gdG(gdW))<0.02||Math.abs(gdW-3)>50){clearInterval(gdT);gdT=null;$('gdAutoBtn').textContent='▶ auto';} },300);
+}
+function gdReset(){
+  if(gdT){clearInterval(gdT);gdT=null;$('gdAutoBtn').textContent='▶ auto';}
+  gdW = Math.random()<0.5? -2+Math.random()*2 : 6.5+Math.random()*2.3;
+  gdN=0; gdTrail=[]; gdDraw();
+  $('gdRead').textContent=`Dropped at w = ${gdW.toFixed(2)}. Step, and watch the arithmetic.`;
+}
+function gdSetLR(v){ $('gdLR').value=v; $('gdLRv').textContent=v.toFixed(2); }
+$('gdLR').addEventListener('input',()=>$('gdLRv').textContent=(+$('gdLR').value).toFixed(2));
+
+/* ================= OVERFITTING CURVES ================= */
+const ofTr=e=>1-0.55*Math.exp(-e/10);
+const ofVa=e=>0.972-0.45*Math.exp(-e/9)-0.00105*Math.max(0,e-30)**1.15;
+function ofDraw(){
+  const E=+$('ofEp').value; $('ofEpV').textContent=E;
+  const [g,W,H]=C('ofChart'); g.clearRect(0,0,W,H);
+  const X=e=>46+e/100*(W-66), ymin=0.45, Y=a=>(H-30)-(a-ymin)/(1-ymin)*(H-52);
+  g.strokeStyle='#d9d5ca'; g.beginPath(); g.moveTo(46,10); g.lineTo(46,H-30); g.lineTo(W-14,H-30); g.stroke();
+  g.fillStyle='#7b8494'; g.font='11.5px '+MONO;
+  g.fillText('accuracy ↑',10,20); g.fillText('epoch →',W-72,H-10);
+  [[0.5,'0.5'],[0.75,'0.75'],[1,'1.0']].forEach(([v,t])=>{
+    g.strokeStyle='#eceade'; g.beginPath(); g.moveTo(46,Y(v)); g.lineTo(W-14,Y(v)); g.stroke();
+    g.fillStyle='#9aa0ab'; g.fillText(t,14,Y(v)+4);});
+  let bestE=1,bestV=0;
+  for(let e=1;e<=100;e++){ const v=ofVa(e); if(v>bestV){bestV=v;bestE=e;} }
+  [[ofTr,'#4046e0','train'],[ofVa,'#c93a3a','validation']].forEach(([f,c,n])=>{
+    g.strokeStyle=c; g.lineWidth=2.5; g.beginPath(); let f1=true;
+    for(let e=1;e<=E;e++){ const y=Y(f(e)); if(f1){g.moveTo(X(e),y);f1=false;} else g.lineTo(X(e),y); }
+    g.stroke();
+    g.fillStyle=c; g.font='bold 12px '+MONO;
+    g.fillText(n, X(Math.min(E,92))+4, Y(f(E))+(n==='train'?-6:14));
+  });
+  if(E>=bestE){
+    g.strokeStyle='#1f8a4c'; g.setLineDash([5,4]); g.beginPath(); g.moveTo(X(bestE),14); g.lineTo(X(bestE),H-30); g.stroke(); g.setLineDash([]);
+    g.fillStyle='#1f8a4c'; g.fillText('← early stop here',X(bestE)+5,26);
+  }
+  const tr=ofTr(E), va=ofVa(E), gap=tr-va;
+  $('ofStat').textContent=`epoch ${E}: train ${(tr*100).toFixed(1)}% · val ${(va*100).toFixed(1)}%`;
+  let m;
+  if(E<12) m='Both curves climbing steeply — the model is learning real structure. Keep training.';
+  else if(E<=34) m=`Approaching the sweet spot. Validation peaks around epoch ${bestE} at ${(bestV*100).toFixed(1)}% — the best model this run will ever produce.`;
+  else m=`<b>Past the fork.</b> Train accuracy keeps rising (${(tr*100).toFixed(1)}%) while validation <i>falls</i> (${(va*100).toFixed(1)}%) — the extra epochs are spent memorizing noise. Gap: ${(gap*100).toFixed(1)} pts and growing. Early stopping at epoch ${bestE} would have kept the best version.`;
+  $('ofRead').innerHTML=m;
+}
+$('ofEp').addEventListener('input',ofDraw);
+
+/* ================= CONFUSION MATRIX ================= */
+function cmDraw(){
+  const TP=+$('cTP').value,FN=+$('cFN').value,FP=+$('cFP').value,TN=+$('cTN').value;
+  ['cTP','cFN','cFP','cTN'].forEach(id=>$(id+'v').textContent=$(id).value);
+  const tot=TP+FN+FP+TN||1;
+  const acc=(TP+TN)/tot;
+  const prec=(TP+FP)?TP/(TP+FP):NaN, rec=(TP+FN)?TP/(TP+FN):NaN;
+  const f1=(prec+rec)?2*prec*rec/(prec+rec):NaN;
+  const fmt=v=>isNaN(v)?'<span class="lose">undefined</span>':(v*100).toFixed(1)+'%';
+  $('cmRead').innerHTML=
+   `accuracy&nbsp;&nbsp;= (TP+TN)/all = ${fmt(acc)}<br>precision = TP/(TP+FP) = ${fmt(prec)}<br>recall&nbsp;&nbsp;&nbsp;&nbsp;= TP/(TP+FN) = ${fmt(rec)}<br>F1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 2PR/(P+R) = ${fmt(f1)}`;
+  let n;
+  if(TP===0&&FP===0) n=`This model never predicts positive. Precision is 0/0 — <b>undefined</b>, not perfect — recall is 0, and the ${(acc*100).toFixed(1)}% accuracy is donated entirely by the negatives. The accuracy paradox in its purest form.`;
+  else if(!isNaN(rec)&&rec<0.4&&acc>0.8) n=`High accuracy, low recall: the imbalance illusion. ${FN} real positives sail through undetected while the metric smiles.`;
+  else if(!isNaN(prec)&&prec<0.4&&rec>0.8) n=`High recall, low precision — the paranoid regime: it catches nearly everything by alarming constantly (${FP} false alarms). Whether that trade is right depends on the cost of an FN vs an FP — a product decision.`;
+  else if(!isNaN(f1)&&f1>0.8) n=`Precision and recall both strong → F1 high. The harmonic mean only rewards you when <i>neither</i> side is sacrificed.`;
+  else n=`Drag one slider to an extreme and watch which metrics notice — and which stay oblivious. Every metric is blind to something; that's why we report several.`;
+  $('cmNote').innerHTML=n;
+}
+function cmPreset(tp,fn,fp,tn){ $('cTP').value=tp; $('cFN').value=fn; $('cFP').value=fp; $('cTN').value=tn; cmDraw(); }
+['cTP','cFN','cFP','cTN'].forEach(id=>$(id).addEventListener('input',cmDraw));
+
+/* ================= INIT ================= */
+heroInit(); heroLoop();
+drawPerf(); $('perfAmt').addEventListener('input',drawPerf);
+neuUpd(); gateDraw(); xorUpd(); fpBuild(); fpReset();
+zooDraw(); vgDraw(); smxDraw(); lshapeDraw(); mseDraw(); xentDraw();
+gdReset(); ofDraw(); cmDraw(); spy();
+</script>
+</body>
+</html>
